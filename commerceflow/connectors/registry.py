@@ -1,12 +1,14 @@
 """Lists the available connectors. Add a new provider here and nowhere else."""
 
 from commerceflow.connectors.base import Connector
+from commerceflow.connectors.meta import MetaConnector
 from commerceflow.connectors.simulated import SimulatedConnector
 from commerceflow.connectors.woocommerce import WooCommerceConnector
 from commerceflow.core.errors import NotFoundError
 
 CONNECTORS: dict[str, Connector] = {
-    connector.name: connector for connector in (SimulatedConnector(), WooCommerceConnector())
+    connector.name: connector
+    for connector in (SimulatedConnector(), WooCommerceConnector(), MetaConnector())
 }
 
 

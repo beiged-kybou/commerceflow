@@ -29,4 +29,4 @@ class EventView(BaseModel):
 class ScenarioRequest(BaseModel):
     """Which test situation to simulate."""
 
-    scenario: Literal["new_order", "duplicate_delivery", "unknown_product"]
+    scenario: Literal["new_order", "duplicate_delivery", "unknown_product", "new_message"]

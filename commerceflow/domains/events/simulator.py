@@ -1,4 +1,4 @@
-"""Sends made-up shop events through the real webhook intake, signature included."""
+"""Sends made-up orders and messages through the real webhook intake, signature included."""
 
 import json
 import uuid
@@ -21,7 +21,7 @@ def build_event(sku: str) -> dict[str, Any]:
     return {
         "event_id": f"sim-{unique}",
         "event_type": "order.created",
-        "order": {
+        "data": {
             "external_order_id": f"SIM-{unique}",
             "customer": {"name": "Simulated Shopper", "external_id": "simulated-shopper"},
             "status": "confirmed",
@@ -29,6 +29,23 @@ def build_event(sku: str) -> dict[str, Any]:
             "currency": "BDT",
             "items": [{"sku": sku, "quantity": 1, "unit_price": "450.00"}],
             "shipping": "60.00",
+        },
+    }
+
+
+def build_message(text: str = "Is the Cotton panjabi available in size M?") -> dict[str, Any]:
+    """Make an event for one Instagram message from someone new."""
+    unique = uuid.uuid4().hex[:10]
+    return {
+        "event_id": f"sim-{unique}",
+        "event_type": "message.received",
+        "data": {
+            "channel": "instagram",
+            "contact_id": f"simulated-{unique}",
+            "contact_name": f"Simulated visitor {unique[:4]}",
+            "direction": "inbound",
+            "text": text,
+            "sent_at": utc_now().isoformat(),
         },
     }
 
@@ -42,7 +59,10 @@ def deliver(event: dict[str, Any]) -> None:
 
 def run_scenario(scenario: str) -> int:
     """Deliver the events of a scenario and return how many were sent."""
-    event = build_event(UNKNOWN_SKU if scenario == "unknown_product" else KNOWN_SKU)
+    if scenario == "new_message":
+        event = build_message()
+    else:
+        event = build_event(UNKNOWN_SKU if scenario == "unknown_product" else KNOWN_SKU)
     deliveries = DUPLICATE_DELIVERIES if scenario == "duplicate_delivery" else 1
     for _ in range(deliveries):
         deliver(event)

@@ -1,4 +1,4 @@
-"""Turns stored events into orders. Shared by the worker and by inline processing.
+"""Turns stored events into orders and messages. Shared by the worker and by inline processing.
 
 An event stays row-locked in one transaction while it is processed. If the process
 dies, the transaction rolls back and the event is simply pending again.
@@ -12,13 +12,16 @@ from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from commerceflow.connectors.base import CanonicalRecord
 from commerceflow.connectors.registry import get_connector
 from commerceflow.core.config import get_settings
 from commerceflow.core.errors import ConflictError, DomainError
 from commerceflow.db.base import utc_now
 from commerceflow.db.session import new_session
 from commerceflow.domains.audit import service as audit
-from commerceflow.domains.orders.service import record_order
+from commerceflow.domains.conversations.schemas import MessageInput
+from commerceflow.domains.conversations.service import record_message
+from commerceflow.domains.orders.channel import record_order
 from commerceflow.models import EventStatus, SourceEvent, User
 from commerceflow.observability.metrics import EVENTS_PROCESSED
 
@@ -64,10 +67,18 @@ def _describe(error: ValidationError) -> str:
     return "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in error.errors())
 
 
+def _record(session: Session, details: CanonicalRecord) -> None:
+    """Hand a canonical record to the domain that owns it."""
+    if isinstance(details, MessageInput):
+        record_message(session, details)
+    else:
+        record_order(session, details)
+
+
 def _apply(session: Session, event: SourceEvent) -> None:
-    """Record the order in a savepoint, so a failure leaves nothing half done."""
+    """Record the event in a savepoint, so a failure leaves nothing half done."""
     with session.begin_nested():
-        record_order(session, get_connector(event.provider).to_order(event.payload))
+        _record(session, get_connector(event.provider).to_record(event.payload))
 
 
 def process_event(session: Session, event: SourceEvent) -> None:

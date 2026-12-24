@@ -17,8 +17,10 @@ from commerceflow.models import SourceEvent
 INLINE_BATCH_SIZE = 10
 
 
-def read_event(connector: Connector, headers: Mapping[str, str], body: bytes) -> ProviderEvent:
-    """Return the event inside a request whose signature is genuine."""
+def read_events(
+    connector: Connector, headers: Mapping[str, str], body: bytes
+) -> list[ProviderEvent]:
+    """Return the events inside a request whose signature is genuine."""
     if not connector.verify(headers, body):
         raise AuthenticationError("invalid_signature", "The webhook signature does not match.")
     try:
@@ -48,8 +50,9 @@ def store_event(session: Session, provider: str, event: ProviderEvent) -> Source
 
 def receive_webhook(connector: Connector, headers: Mapping[str, str], body: bytes) -> None:
     """Store a webhook in its own transaction, then process it if no worker will."""
-    event = read_event(connector, headers, body)
+    events = read_events(connector, headers, body)
     with new_session() as session, session.begin():
-        store_event(session, connector.name, event)
+        for event in events:
+            store_event(session, connector.name, event)
     if get_settings().process_events_inline:
         drain_queue(INLINE_BATCH_SIZE)

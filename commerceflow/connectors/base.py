@@ -4,7 +4,10 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Protocol
 
+from commerceflow.domains.conversations.schemas import MessageInput
 from commerceflow.domains.orders.schemas import OrderInput
+
+CanonicalRecord = OrderInput | MessageInput
 
 
 @dataclass(frozen=True)
@@ -29,10 +32,10 @@ class Connector(Protocol):
         """Check the provider's signature."""
         ...
 
-    def parse(self, headers: Mapping[str, str], body: bytes) -> ProviderEvent:
-        """Read the event id, the event type and the payload."""
+    def parse(self, headers: Mapping[str, str], body: bytes) -> list[ProviderEvent]:
+        """Read the events in a request: their ids, types and payloads."""
         ...
 
-    def to_order(self, payload: dict[str, Any]) -> OrderInput:
-        """Map the provider's order fields to the canonical order."""
+    def to_record(self, payload: dict[str, Any]) -> CanonicalRecord:
+        """Map the provider's fields to the canonical order or message."""
         ...
