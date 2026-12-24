@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import InstrumentedAttribute
 
 from commerceflow.db.session import new_session
-from commerceflow.models import Order, SourceEvent
+from commerceflow.models import Conversation, Order, SourceEvent
 
 
 class DatabaseCollector(Collector):
@@ -22,6 +22,9 @@ class DatabaseCollector(Collector):
         """Yield one gauge per table."""
         yield self._count_by_status("commerceflow_events", "Inbound events", SourceEvent.status)
         yield self._count_by_status("commerceflow_orders", "Orders", Order.status)
+        yield self._count_by_status(
+            "commerceflow_conversations", "Conversations", Conversation.status
+        )
 
     @staticmethod
     def _count_by_status(

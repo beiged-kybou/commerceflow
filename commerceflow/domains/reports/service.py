@@ -6,9 +6,11 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from commerceflow.core.calendar import today
 from commerceflow.db.base import utc_now
 from commerceflow.domains.reports import queries
 from commerceflow.domains.reports.schemas import (
+    CashAndDelivery,
     ChannelSales,
     DailySales,
     OpenWork,
@@ -32,9 +34,12 @@ def build_summary(session: Session, report_filter: ReportFilter) -> Summary:
         filter=report_filter,
         generated_at=utc_now(),
         totals=SalesTotals(**next(_rows(session, queries.TOTALS, period))),
+        cash_and_delivery=CashAndDelivery(
+            **next(_rows(session, queries.CASH_AND_DELIVERY, period))
+        ),
         daily=[DailySales(**row) for row in _rows(session, queries.DAILY, period)],
         channels=[ChannelSales(**row) for row in _rows(session, queries.CHANNELS, period)],
-        open_work=OpenWork(**next(_rows(session, queries.OPEN_WORK))),
+        open_work=OpenWork(**next(_rows(session, queries.OPEN_WORK, {"today": today()}))),
     )
 
 

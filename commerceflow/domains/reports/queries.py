@@ -38,10 +38,34 @@ GROUP BY channel
 ORDER BY net_sales DESC, channel
 """
 
+# Received: payments minus refunds, on the day the money moved.
+# Due: what buyers still owe on qualifying orders of the period.
+# On time: parcels that arrived by their promised day, out of those that arrived with a promise.
+CASH_AND_DELIVERY = """
+WITH paid AS (
+    SELECT order_id, SUM(amount) FILTER (WHERE amount > 0) AS received
+    FROM reporting.fact_payments
+    GROUP BY order_id
+)
+SELECT (SELECT COALESCE(SUM(amount), 0) FROM reporting.fact_payments
+         WHERE currency = :currency AND paid_date BETWEEN :start AND :end) AS received,
+       (SELECT COALESCE(SUM(GREATEST(grand_total - COALESCE(paid.received, 0), 0)), 0)
+          FROM reporting.fact_orders LEFT JOIN paid USING (order_id)
+         WHERE is_qualifying AND currency = :currency
+           AND order_date BETWEEN :start AND :end) AS due,
+       (SELECT AVG(is_on_time::int)::float FROM reporting.fact_deliveries
+         WHERE delivered_date BETWEEN :start AND :end) AS on_time_rate
+"""
+
 # Lead conversion: won leads divided by leads that are won or lost.
 OPEN_WORK = """
 SELECT (SELECT COUNT(*) FROM tasks WHERE status = 'open' AND due_at < now()) AS overdue_tasks,
        (SELECT COUNT(*) FROM orders WHERE status IN ('confirmed', 'processing')) AS orders_to_ship,
+       (SELECT COUNT(*) FROM orders o JOIN deliveries d ON d.order_id = o.id
+         WHERE o.status IN ('confirmed', 'processing', 'shipped') AND d.promised_on < :today)
+           AS late_deliveries,
+       (SELECT COUNT(*) FROM conversations WHERE status = 'open') AS open_conversations,
+       (SELECT COUNT(*) FROM reporting.fact_stock WHERE is_low) AS low_stock_products,
        (SELECT COUNT(*) FROM source_events WHERE status = 'quarantined') AS quarantined_events,
        (SELECT COALESCE(AVG((stage = 'won')::int), 0) FROM leads WHERE stage IN ('won', 'lost'))
            ::float AS lead_conversion_rate

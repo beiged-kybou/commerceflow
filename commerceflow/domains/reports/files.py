@@ -49,6 +49,7 @@ def summary_workbook(summary: Summary) -> bytes:
     workbook.remove(workbook.worksheets[0])
     for title, records in (
         ("Totals", [summary.totals]),
+        ("Cash and delivery", [summary.cash_and_delivery]),
         ("Daily sales", summary.daily),
         ("Channels", summary.channels),
         ("Open work", [summary.open_work]),

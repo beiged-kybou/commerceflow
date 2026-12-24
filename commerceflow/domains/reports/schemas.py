@@ -23,6 +23,14 @@ class SalesTotals(BaseModel):
     repeat_customer_rate: float
 
 
+class CashAndDelivery(BaseModel):
+    """Money that moved and parcels that arrived in the period."""
+
+    received: Decimal
+    due: Decimal
+    on_time_rate: float | None
+
+
 class DailySales(BaseModel):
     """Sales on one day; days without sales are present with zeros."""
 
@@ -44,6 +52,9 @@ class OpenWork(BaseModel):
 
     overdue_tasks: int
     orders_to_ship: int
+    late_deliveries: int
+    open_conversations: int
+    low_stock_products: int
     quarantined_events: int
     lead_conversion_rate: float
 
@@ -54,6 +65,7 @@ class Summary(BaseModel):
     filter: ReportFilter
     generated_at: datetime
     totals: SalesTotals
+    cash_and_delivery: CashAndDelivery
     daily: list[DailySales]
     channels: list[ChannelSales]
     open_work: OpenWork
