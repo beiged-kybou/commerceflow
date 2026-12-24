@@ -7,11 +7,11 @@ import type { FieldSpec } from "../components/RecordForm";
 import { Status } from "../components/Status";
 import { send } from "../lib/api";
 import { formatMoney, toLabel } from "../lib/format";
-import { useChange } from "../lib/hooks";
-import type { Lead, LeadStage } from "../lib/types";
+import { useChange, usePage } from "../lib/hooks";
+import type { Activation, Lead, LeadStage } from "../lib/types";
 
 const STAGES: LeadStage[] = ["new", "contacted", "qualified", "won", "lost"];
-const SOURCES = ["website", "facebook", "instagram", "whatsapp", "phone"];
+const SOURCES = ["website", "facebook", "instagram", "whatsapp", "phone", "event"];
 
 const COLUMNS: Column<Lead>[] = [
   { header: "Lead", cell: (lead) => lead.title },
@@ -25,6 +25,20 @@ const FIELDS: FieldSpec[] = [
   { name: "source", label: "Source", options: SOURCES.map((value) => ({ value, label: toLabel(value) })) },
   { name: "estimated_value", label: "Estimated value in taka", type: "number", optional: true },
 ];
+
+/** The form with the activations that a lead can be credited to. */
+function NewLeadForm({ onDone }: { onDone: () => void }) {
+  const activations = usePage<Activation>("/activations", { limit: 100 }).data?.items;
+  if (!activations) return null;
+  const options = activations.map(({ id, name }) => ({ value: id, label: name }));
+  const credit: FieldSpec = {
+    name: "activation_id",
+    label: "Came from",
+    options: [{ value: "", label: "No activation" }, ...options],
+    optional: true,
+  };
+  return <CreateForm path="/leads" fields={[...FIELDS, credit]} submitLabel="Add lead" done="Lead added" onDone={onDone} />;
+}
 
 function StageButtons({ lead }: { lead: Lead }) {
   const move = useChange(
@@ -51,9 +65,7 @@ export function LeadsPage() {
       detail={(lead) => <StageButtons lead={lead} />}
       add={{
         label: "Add lead",
-        form: (close) => (
-          <CreateForm path="/leads" fields={FIELDS} submitLabel="Add lead" done="Lead added" onDone={close} />
-        ),
+        form: (close) => <NewLeadForm onDone={close} />,
       }}
       empty="No leads yet. Add the next person who shows interest."
     />
