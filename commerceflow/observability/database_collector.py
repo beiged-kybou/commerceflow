@@ -14,6 +14,10 @@ from commerceflow.models import Order, SourceEvent
 class DatabaseCollector(Collector):
     """Reports how many events and orders are in each status."""
 
+    def describe(self) -> list[GaugeMetricFamily]:
+        """Promise nothing up front, so that starting the app needs no database."""
+        return []
+
     def collect(self) -> Iterator[GaugeMetricFamily]:
         """Yield one gauge per table."""
         yield self._count_by_status("commerceflow_events", "Inbound events", SourceEvent.status)
