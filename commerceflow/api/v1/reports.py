@@ -1,14 +1,13 @@
 """Management figures and downloads."""
 
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from typing import Annotated, Any
-from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Query, Response
 
 from commerceflow.api.dependencies import CurrentUser, ManagerUser, SessionDep
 from commerceflow.api.envelope import Envelope, wrap
-from commerceflow.core.config import get_settings
+from commerceflow.core.calendar import today
 from commerceflow.core.errors import DomainError
 from commerceflow.domains.reports import files, service
 from commerceflow.domains.reports.schemas import ReportFilter, Summary
@@ -39,7 +38,7 @@ def read_filter(
     end: date | None = None,
 ) -> ReportFilter:
     """Build the report filter; without dates it covers the last 30 days."""
-    last_day = end or datetime.now(ZoneInfo(get_settings().app_timezone)).date()
+    last_day = end or today()
     first_day = start or last_day - timedelta(days=DEFAULT_PERIOD_DAYS - 1)
     if not 0 <= (last_day - first_day).days < MAX_PERIOD_DAYS:
         raise DomainError("invalid_period", "Choose a period between 1 day and 1 year.")

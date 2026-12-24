@@ -9,8 +9,12 @@ from sqlalchemy import select
 from commerceflow.api.dependencies import PagingDep, SessionDep, StaffUser
 from commerceflow.api.envelope import Envelope, wrap, wrap_page
 from commerceflow.db.queries import get_or_404, paginate
+from commerceflow.domains.deliveries.schemas import DeliveryDetails
+from commerceflow.domains.deliveries.service import edit_delivery
 from commerceflow.domains.orders import service
 from commerceflow.domains.orders.schemas import ManualOrderInput, OrderView, StatusChange
+from commerceflow.domains.payments.schemas import PaymentInput
+from commerceflow.domains.payments.service import record_payment
 from commerceflow.models import Order, OrderStatus
 
 router = APIRouter(prefix="/orders", tags=["orders"])
@@ -58,4 +62,28 @@ def change_order_status(
     """Move an order to its next status."""
     order = get_or_404(session, Order, order_id)
     service.change_status(session, user, order, change.status)
+    return wrap(order)
+
+
+@router.patch("/{order_id}/delivery", response_model=Envelope[OrderView])
+def edit_order_delivery(
+    order_id: str, details: DeliveryDetails, session: SessionDep, user: StaffUser
+) -> dict[str, Any]:
+    """Save the courier, the tracking code or the promised day."""
+    order = get_or_404(session, Order, order_id)
+    edit_delivery(session, user, order, details)
+    return wrap(order)
+
+
+@router.post("/{order_id}/payments", status_code=201, response_model=Envelope[OrderView])
+def add_payment(
+    order_id: str,
+    details: PaymentInput,
+    session: SessionDep,
+    user: StaffUser,
+    idempotency_key: Annotated[str | None, Header(max_length=100)] = None,
+) -> dict[str, Any]:
+    """Record a payment or a refund. Send an Idempotency-Key header to make retries safe."""
+    order = get_or_404(session, Order, order_id)
+    record_payment(session, user, order, details, f"staff:{idempotency_key or uuid.uuid4().hex}")
     return wrap(order)

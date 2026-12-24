@@ -3,7 +3,9 @@
 from fastapi import APIRouter
 
 from commerceflow.api.v1 import (
+    activations,
     auth,
+    conversations,
     customers,
     events,
     imports,
@@ -21,7 +23,9 @@ for module in (
     customers,
     products,
     orders,
+    conversations,
     leads,
+    activations,
     tasks,
     imports,
     webhooks,

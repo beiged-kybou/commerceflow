@@ -1,11 +1,13 @@
 """Where outside systems send their events."""
 
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Query, Request
+from fastapi.responses import PlainTextResponse
 from starlette.concurrency import run_in_threadpool
 
 from commerceflow.api.envelope import Envelope, wrap
+from commerceflow.connectors.meta import answer_challenge
 from commerceflow.connectors.registry import get_connector
 from commerceflow.core.config import get_settings
 from commerceflow.core.errors import DomainError
@@ -33,3 +35,13 @@ async def accept_webhook(provider: str, request: Request) -> dict[str, Any]:
     if not connector.is_ping(body):
         await run_in_threadpool(receive_webhook, connector, request.headers, body)
     return wrap({"received": True})
+
+
+@router.get("/meta", response_class=PlainTextResponse)
+def confirm_meta_webhook(
+    mode: Annotated[str, Query(alias="hub.mode")],
+    token: Annotated[str, Query(alias="hub.verify_token")],
+    challenge: Annotated[str, Query(alias="hub.challenge")],
+) -> str:
+    """Answer the test that Meta runs when the webhook is set up."""
+    return answer_challenge(mode, token, challenge)
