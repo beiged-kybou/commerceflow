@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 
-import { type FieldSpec, type FormValues, RecordForm } from "../components/RecordForm";
-import { send } from "../lib/api";
-import { formatMoney } from "../lib/format";
-import { useChange, usePage } from "../lib/hooks";
-import type { Customer, Order, Product } from "../lib/types";
+import { type FieldSpec, type FormValues, RecordForm } from "../../components/RecordForm";
+import { send } from "../../lib/api";
+import { formatMoney } from "../../lib/format";
+import { useChange, usePage } from "../../lib/hooks";
+import type { Customer, Order, Product } from "../../lib/types";
 
 const CHOICES = { limit: 100 };
 
