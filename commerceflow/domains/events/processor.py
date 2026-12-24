@@ -6,6 +6,7 @@ dies, the transaction rolls back and the event is simply pending again.
 
 import logging
 from datetime import timedelta
+from itertools import takewhile
 
 from pydantic import ValidationError
 from sqlalchemy import select
@@ -15,6 +16,7 @@ from commerceflow.connectors.registry import get_connector
 from commerceflow.core.config import get_settings
 from commerceflow.core.errors import ConflictError, DomainError
 from commerceflow.db.base import utc_now
+from commerceflow.db.session import new_session
 from commerceflow.domains.audit import service as audit
 from commerceflow.domains.orders.service import record_order
 from commerceflow.models import EventStatus, SourceEvent, User
@@ -94,6 +96,12 @@ def process_next(session: Session) -> bool:
         return True
 
 
+def drain_queue(limit: int) -> int:
+    """Process up to ``limit`` due events and return how many were handled."""
+    with new_session() as session:
+        return sum(1 for _ in takewhile(bool, (process_next(session) for _ in range(limit))))
+
+
 def replay(session: Session, actor: User, event: SourceEvent) -> None:
     """Put a quarantined event back in the queue."""
     if event.status != EventStatus.QUARANTINED:
@@ -102,3 +110,9 @@ def replay(session: Session, actor: User, event: SourceEvent) -> None:
     event.status = EventStatus.PENDING
     event.attempts = 0
     event.next_attempt_at = utc_now()
+
+
+def process_if_inline(session: Session, event: SourceEvent) -> None:
+    """Process an event straight away on deployments that have no worker."""
+    if get_settings().process_events_inline:
+        process_event(session, event)

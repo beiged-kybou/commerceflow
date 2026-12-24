@@ -7,8 +7,14 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from commerceflow.connectors.base import Connector, ProviderEvent
+from commerceflow.core.config import get_settings
 from commerceflow.core.errors import AuthenticationError, DomainError
+from commerceflow.db.session import new_session
+from commerceflow.domains.events.processor import drain_queue
 from commerceflow.models import SourceEvent
+
+# Most events handled within one web request when there is no worker.
+INLINE_BATCH_SIZE = 10
 
 
 def read_event(connector: Connector, headers: Mapping[str, str], body: bytes) -> ProviderEvent:
@@ -38,3 +44,12 @@ def store_event(session: Session, provider: str, event: ProviderEvent) -> Source
         .returning(SourceEvent.id)
     )
     return session.scalars(select(SourceEvent).where(SourceEvent.id == event_id)).one()
+
+
+def receive_webhook(connector: Connector, headers: Mapping[str, str], body: bytes) -> None:
+    """Store a webhook in its own transaction, then process it if no worker will."""
+    event = read_event(connector, headers, body)
+    with new_session() as session, session.begin():
+        store_event(session, connector.name, event)
+    if get_settings().process_events_inline:
+        drain_queue(INLINE_BATCH_SIZE)
