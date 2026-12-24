@@ -10,6 +10,7 @@ test("money shows the taka sign and other currencies by code", () => {
 
 test("codes become readable labels", () => {
   expect(toLabel("unknown_product")).toBe("Unknown product");
+  expect(toLabel("whatsapp")).toBe("WhatsApp");
 });
 
 test("counts agree with their noun", () => {

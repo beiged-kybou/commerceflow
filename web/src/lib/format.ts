@@ -32,8 +32,12 @@ export function formatMoney(amount: string | number, currency = "BDT"): string {
   return sign + wholeNumber.format(Number(amount));
 }
 
+/** Names whose spelling the general rule would get wrong. */
+const PROPER_NAMES: Record<string, string> = { whatsapp: "WhatsApp", woocommerce: "WooCommerce" };
+
 /** "unknown_product" -> "Unknown product" */
 export function toLabel(code: string): string {
+  if (PROPER_NAMES[code]) return PROPER_NAMES[code];
   const words = code.replaceAll("_", " ");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
