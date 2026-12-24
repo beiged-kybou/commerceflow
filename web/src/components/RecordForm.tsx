@@ -5,7 +5,7 @@ import type { FormEvent, ReactNode } from "react";
 export interface FieldSpec {
   name: string;
   label: string;
-  type?: "text" | "email" | "tel" | "password" | "number" | "datetime-local" | "file";
+  type?: "text" | "email" | "tel" | "password" | "number" | "count" | "date" | "datetime-local" | "file";
   options?: { value: string; label: string }[];
   hint?: string;
   optional?: boolean;
@@ -31,6 +31,9 @@ function readValues(form: FormData): FormValues {
   );
 }
 
+/** Smallest difference between two amounts of money or two counts. */
+const STEPS: Partial<Record<NonNullable<FieldSpec["type"]>, string>> = { number: "0.01", count: "1" };
+
 function Input({ field }: { field: FieldSpec }) {
   const shared = { name: field.name, required: !field.optional, defaultValue: field.initial };
   if (field.options) {
@@ -44,10 +47,9 @@ function Input({ field }: { field: FieldSpec }) {
       </select>
     );
   }
-  const step = field.type === "number" ? "0.01" : undefined;
-  return (
-    <input {...shared} type={field.type ?? "text"} step={step} min={step && 0} autoComplete={field.autoComplete ?? "off"} />
-  );
+  const step = field.type && STEPS[field.type];
+  const type = step ? "number" : field.type;
+  return <input {...shared} type={type ?? "text"} step={step} min={step && 0} autoComplete={field.autoComplete ?? "off"} />;
 }
 
 export function RecordForm({ fields, submitLabel, busy, onSubmit, children }: Props) {
