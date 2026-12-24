@@ -17,8 +17,8 @@ const dayTime = new Intl.DateTimeFormat(LOCALE, {
 
 /** 1234.5 -> "1,235" */
 export const formatNumber = (value: number): string => wholeNumber.format(value);
-/** 12900 -> "12.9K" */
-export const formatCompact = (value: number): string => compactNumber.format(value);
+/** 12900 -> "12.9K". Capitals, because browsers disagree on the case of the unit. */
+export const formatCompact = (value: number): string => compactNumber.format(value).toUpperCase();
 /** 0.42 -> "42%" */
 export const formatPercent = (value: number): string => percent.format(value);
 /** "2026-12-24" -> "24 Dec" */
