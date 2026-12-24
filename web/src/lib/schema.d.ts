@@ -994,6 +994,8 @@ export interface components {
         OrderItemView: {
             /** Sku */
             sku: string;
+            /** Product Name */
+            product_name: string;
             /** Quantity */
             quantity: number;
             /** Unit Price */
@@ -1045,7 +1047,7 @@ export interface components {
             items: components["schemas"]["OrderItemView"][];
             /**
              * Next Statuses
-             * @description The statuses staff may choose next.
+             * @description The statuses staff may choose next, the usual one first.
              */
             readonly next_statuses: components["schemas"]["OrderStatus"][];
         };

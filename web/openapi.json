@@ -2859,6 +2859,10 @@
             "type": "string",
             "title": "Sku"
           },
+          "product_name": {
+            "type": "string",
+            "title": "Product Name"
+          },
           "quantity": {
             "type": "integer",
             "title": "Quantity"
@@ -2879,6 +2883,7 @@
         "type": "object",
         "required": [
           "sku",
+          "product_name",
           "quantity",
           "unit_price",
           "discount",
@@ -2974,7 +2979,7 @@
             },
             "type": "array",
             "title": "Next Statuses",
-            "description": "The statuses staff may choose next.",
+            "description": "The statuses staff may choose next, the usual one first.",
             "readOnly": true
           }
         },
