@@ -307,7 +307,7 @@
           "products"
         ],
         "summary": "List Products",
-        "description": "List products by SKU.",
+        "description": "List products by SKU, optionally only those that are running out.",
         "operationId": "list_products_api_v1_products_get",
         "security": [
           {
@@ -315,6 +315,16 @@
           }
         ],
         "parameters": [
+          {
+            "name": "low_stock",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Low Stock"
+            }
+          },
           {
             "name": "limit",
             "in": "query",
@@ -466,13 +476,142 @@
         }
       }
     },
+    "/api/v1/products/{product_id}/stock": {
+      "post": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Count Stock",
+        "description": "Record how many are on the shelf.",
+        "operationId": "count_stock_api_v1_products__product_id__stock_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "product_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Product Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockCount"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ProductView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/products/{product_id}/stock/movements": {
+      "get": {
+        "tags": [
+          "products"
+        ],
+        "summary": "List Movements",
+        "description": "List what changed the number on the shelf, newest first.",
+        "operationId": "list_movements_api_v1_products__product_id__stock_movements_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "product_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Product Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_list_MovementView__"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orders": {
       "get": {
         "tags": [
           "orders"
         ],
         "summary": "List Orders",
-        "description": "List orders, newest first, optionally by status and source.",
+        "description": "List orders, newest first, optionally by status and source, or only the late ones.",
         "operationId": "list_orders_api_v1_orders_get",
         "security": [
           {
@@ -510,6 +649,16 @@
                 }
               ],
               "title": "Source"
+            }
+          },
+          {
+            "name": "late",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Late"
             }
           },
           {
@@ -730,6 +879,391 @@
         }
       }
     },
+    "/api/v1/orders/{order_id}/delivery": {
+      "patch": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Edit Order Delivery",
+        "description": "Save the courier, the tracking code or the promised day.",
+        "operationId": "edit_order_delivery_api_v1_orders__order_id__delivery_patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeliveryDetails"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_OrderView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{order_id}/payments": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Add Payment",
+        "description": "Record a payment or a refund. Send an Idempotency-Key header to make retries safe.",
+        "operationId": "add_payment_api_v1_orders__order_id__payments_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Order Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_OrderView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/conversations": {
+      "get": {
+        "tags": [
+          "conversations"
+        ],
+        "summary": "List Conversations",
+        "description": "List conversations, the latest message first.",
+        "operationId": "list_conversations_api_v1_conversations_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ConversationStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_list_ConversationView__"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/conversations/{conversation_id}/status": {
+      "post": {
+        "tags": [
+          "conversations"
+        ],
+        "summary": "Change Conversation Status",
+        "description": "Mark a conversation as handled, or open it again.",
+        "operationId": "change_conversation_status_api_v1_conversations__conversation_id__status_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Conversation Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationStatusChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ConversationView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/conversations/{conversation_id}/customer": {
+      "post": {
+        "tags": [
+          "conversations"
+        ],
+        "summary": "Save Contact",
+        "description": "Save the person as a customer.",
+        "operationId": "save_contact_api_v1_conversations__conversation_id__customer_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Conversation Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewContact"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ConversationView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/conversations/{conversation_id}/lead": {
+      "post": {
+        "tags": [
+          "conversations"
+        ],
+        "summary": "Create Lead",
+        "description": "Turn a conversation into a lead.",
+        "operationId": "create_lead_api_v1_conversations__conversation_id__lead_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Conversation Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeadFromConversation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_LeadView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/leads": {
       "get": {
         "tags": [
@@ -878,6 +1412,171 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Envelope_LeadView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/activations": {
+      "get": {
+        "tags": [
+          "activations"
+        ],
+        "summary": "List Activations",
+        "description": "List activations with their results, the latest first.",
+        "operationId": "list_activations_api_v1_activations_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_list_ActivationView__"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "activations"
+        ],
+        "summary": "Create Activation",
+        "description": "Plan an activation.",
+        "operationId": "create_activation_api_v1_activations_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivationInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ActivationView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/activations/{activation_id}": {
+      "patch": {
+        "tags": [
+          "activations"
+        ],
+        "summary": "Edit Activation",
+        "description": "Change some fields, such as the stage or the money spent.",
+        "operationId": "edit_activation_api_v1_activations__activation_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "activation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Activation Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivationChanges"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ActivationView_"
                 }
               }
             }
@@ -1320,6 +2019,67 @@
         }
       }
     },
+    "/api/v1/webhooks/meta": {
+      "get": {
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Confirm Meta Webhook",
+        "description": "Answer the test that Meta runs when the webhook is set up.",
+        "operationId": "confirm_meta_webhook_api_v1_webhooks_meta_get",
+        "parameters": [
+          {
+            "name": "hub.mode",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Hub.Mode"
+            }
+          },
+          {
+            "name": "hub.verify_token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Hub.Verify Token"
+            }
+          },
+          {
+            "name": "hub.challenge",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Hub.Challenge"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/events": {
       "get": {
         "tags": [
@@ -1707,6 +2467,211 @@
   },
   "components": {
     "schemas": {
+      "ActivationChanges": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActivationStage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "budget": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget"
+          },
+          "spent": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spent"
+          }
+        },
+        "type": "object",
+        "title": "ActivationChanges",
+        "description": "Fields staff may edit. Fields left out stay as they are."
+      },
+      "ActivationInput": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "channel": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Channel"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          },
+          "budget": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Budget",
+            "default": "0.00"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "default": "BDT"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "channel",
+          "starts_on",
+          "ends_on"
+        ],
+        "title": "ActivationInput",
+        "description": "A planned action with its days and its budget."
+      },
+      "ActivationStage": {
+        "type": "string",
+        "enum": [
+          "planned",
+          "running",
+          "done",
+          "cancelled"
+        ],
+        "title": "ActivationStage",
+        "description": "How far a planned action has progressed."
+      },
+      "ActivationView": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "channel": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Channel"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          },
+          "budget": {
+            "type": "string",
+            "title": "Budget",
+            "default": "0.00"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "default": "BDT"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/ActivationStage"
+          },
+          "spent": {
+            "type": "string",
+            "title": "Spent"
+          },
+          "leads": {
+            "type": "integer",
+            "title": "Leads"
+          },
+          "won_leads": {
+            "type": "integer",
+            "title": "Won Leads"
+          },
+          "won_value": {
+            "type": "string",
+            "title": "Won Value"
+          },
+          "open_tasks": {
+            "type": "integer",
+            "title": "Open Tasks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "channel",
+          "starts_on",
+          "ends_on",
+          "id",
+          "stage",
+          "spent",
+          "leads",
+          "won_leads",
+          "won_value",
+          "open_tasks"
+        ],
+        "title": "ActivationView",
+        "description": "An activation with what came of it."
+      },
       "Body_preview_import_api_v1_imports_post": {
         "properties": {
           "kind": {
@@ -1726,6 +2691,37 @@
           "file"
         ],
         "title": "Body_preview_import_api_v1_imports_post"
+      },
+      "CashAndDelivery": {
+        "properties": {
+          "received": {
+            "type": "string",
+            "title": "Received"
+          },
+          "due": {
+            "type": "string",
+            "title": "Due"
+          },
+          "on_time_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Time Rate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "received",
+          "due",
+          "on_time_rate"
+        ],
+        "title": "CashAndDelivery",
+        "description": "Money that moved and parcels that arrived in the period."
       },
       "ChannelSales": {
         "properties": {
@@ -1750,6 +2746,100 @@
         ],
         "title": "ChannelSales",
         "description": "Sales from one channel."
+      },
+      "ConversationStatus": {
+        "type": "string",
+        "enum": [
+          "open",
+          "handled"
+        ],
+        "title": "ConversationStatus",
+        "description": "Whether someone still has to look at a conversation."
+      },
+      "ConversationStatusChange": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/ConversationStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "ConversationStatusChange",
+        "description": "A request to close or reopen a conversation."
+      },
+      "ConversationView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          },
+          "contact_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Name"
+          },
+          "customer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CustomerRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lead_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ConversationStatus"
+          },
+          "last_message_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Message At"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/MessageView"
+            },
+            "type": "array",
+            "title": "Messages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "channel",
+          "contact_name",
+          "customer",
+          "lead_id",
+          "status",
+          "last_message_at",
+          "messages"
+        ],
+        "title": "ConversationView",
+        "description": "A conversation as shown to staff."
       },
       "CustomerChanges": {
         "properties": {
@@ -1870,6 +2960,25 @@
         "title": "CustomerInput",
         "description": "Customer details from any channel."
       },
+      "CustomerRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "CustomerRef",
+        "description": "The part of a customer shown beside other records."
+      },
       "CustomerView": {
         "properties": {
           "id": {
@@ -1955,6 +3064,169 @@
         ],
         "title": "DailySales",
         "description": "Sales on one day; days without sales are present with zeros."
+      },
+      "DeliveryDetails": {
+        "properties": {
+          "courier": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Courier"
+          },
+          "tracking_reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tracking Reference"
+          },
+          "promised_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Promised On"
+          }
+        },
+        "type": "object",
+        "title": "DeliveryDetails",
+        "description": "What staff know about a parcel. Fields left out stay as they are."
+      },
+      "DeliveryView": {
+        "properties": {
+          "courier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Courier"
+          },
+          "tracking_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tracking Reference"
+          },
+          "promised_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Promised On"
+          },
+          "shipped_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shipped At"
+          },
+          "delivered_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivered At"
+          },
+          "is_overdue": {
+            "type": "boolean",
+            "title": "Is Overdue",
+            "description": "Whether the promised day has passed without the parcel arriving.",
+            "readOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "courier",
+          "tracking_reference",
+          "promised_on",
+          "shipped_at",
+          "delivered_at",
+          "is_overdue"
+        ],
+        "title": "DeliveryView",
+        "description": "A parcel as shown to staff."
+      },
+      "Direction": {
+        "type": "string",
+        "enum": [
+          "inbound",
+          "outbound"
+        ],
+        "title": "Direction",
+        "description": "Who wrote a message."
+      },
+      "Envelope_ActivationView_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ActivationView"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "Envelope[ActivationView]"
+      },
+      "Envelope_ConversationView_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ConversationView"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "Envelope[ConversationView]"
       },
       "Envelope_CustomerView_": {
         "properties": {
@@ -2144,6 +3416,44 @@
         ],
         "title": "Envelope[dict[str, int]]"
       },
+      "Envelope_list_ActivationView__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ActivationView"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "Envelope[list[ActivationView]]"
+      },
+      "Envelope_list_ConversationView__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationView"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "Envelope[list[ConversationView]]"
+      },
       "Envelope_list_CustomerView__": {
         "properties": {
           "data": {
@@ -2219,6 +3529,25 @@
           "data"
         ],
         "title": "Envelope[list[LeadView]]"
+      },
+      "Envelope_list_MovementView__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/MovementView"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "Envelope[list[MovementView]]"
       },
       "Envelope_list_OrderView__": {
         "properties": {
@@ -2515,6 +3844,33 @@
         "title": "LeadChanges",
         "description": "Fields staff may edit. Fields left out stay as they are."
       },
+      "LeadFromConversation": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "activation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activation Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "LeadFromConversation",
+        "description": "What the person wants, in a few words."
+      },
       "LeadInput": {
         "properties": {
           "title": {
@@ -2558,6 +3914,17 @@
             "pattern": "^[A-Z]{3}$",
             "title": "Currency",
             "default": "BDT"
+          },
+          "activation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activation Id"
           }
         },
         "type": "object",
@@ -2615,6 +3982,17 @@
             "pattern": "^[A-Z]{3}$",
             "title": "Currency",
             "default": "BDT"
+          },
+          "activation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activation Id"
           },
           "id": {
             "type": "string",
@@ -2734,6 +4112,35 @@
         "title": "ManualOrderInput",
         "description": "An order typed in by staff for an existing customer."
       },
+      "MessageView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/Direction"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "sent_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Sent At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "direction",
+          "text",
+          "sent_at"
+        ],
+        "title": "MessageView",
+        "description": "One message as shown to staff."
+      },
       "Meta": {
         "properties": {
           "request_id": {
@@ -2756,6 +4163,57 @@
         "title": "Meta",
         "description": "Details about the response itself."
       },
+      "MovementView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "change": {
+            "type": "integer",
+            "title": "Change"
+          },
+          "on_hand_after": {
+            "type": "integer",
+            "title": "On Hand After"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "change",
+          "on_hand_after",
+          "reason",
+          "created_at"
+        ],
+        "title": "MovementView",
+        "description": "One change to the number on the shelf."
+      },
+      "NewContact": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "NewContact",
+        "description": "The name under which to save the person as a customer."
+      },
       "OpenWork": {
         "properties": {
           "overdue_tasks": {
@@ -2765,6 +4223,18 @@
           "orders_to_ship": {
             "type": "integer",
             "title": "Orders To Ship"
+          },
+          "late_deliveries": {
+            "type": "integer",
+            "title": "Late Deliveries"
+          },
+          "open_conversations": {
+            "type": "integer",
+            "title": "Open Conversations"
+          },
+          "low_stock_products": {
+            "type": "integer",
+            "title": "Low Stock Products"
           },
           "quarantined_events": {
             "type": "integer",
@@ -2779,30 +4249,14 @@
         "required": [
           "overdue_tasks",
           "orders_to_ship",
+          "late_deliveries",
+          "open_conversations",
+          "low_stock_products",
           "quarantined_events",
           "lead_conversion_rate"
         ],
         "title": "OpenWork",
         "description": "Things that need attention now, whatever the period."
-      },
-      "OrderCustomerView": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "title": "Id"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "name"
-        ],
-        "title": "OrderCustomerView",
-        "description": "The part of a customer shown beside an order."
       },
       "OrderItemInput": {
         "properties": {
@@ -2921,7 +4375,7 @@
             "title": "External Order Id"
           },
           "customer": {
-            "$ref": "#/components/schemas/OrderCustomerView"
+            "$ref": "#/components/schemas/CustomerRef"
           },
           "customer_match_reason": {
             "type": "string",
@@ -2973,6 +4427,23 @@
             "type": "array",
             "title": "Items"
           },
+          "payments": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentView"
+            },
+            "type": "array",
+            "title": "Payments"
+          },
+          "delivery": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeliveryView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "next_statuses": {
             "items": {
               "$ref": "#/components/schemas/OrderStatus"
@@ -2980,6 +4451,11 @@
             "type": "array",
             "title": "Next Statuses",
             "description": "The statuses staff may choose next, the usual one first.",
+            "readOnly": true
+          },
+          "settlement": {
+            "$ref": "#/components/schemas/Settlement",
+            "description": "What is paid, due and refundable.",
             "readOnly": true
           }
         },
@@ -2999,10 +4475,133 @@
           "grand_total",
           "notes",
           "items",
-          "next_statuses"
+          "payments",
+          "delivery",
+          "next_statuses",
+          "settlement"
         ],
         "title": "OrderView",
         "description": "An order as shown to staff."
+      },
+      "PaymentInput": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/PaymentKind",
+            "default": "payment"
+          },
+          "method": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          }
+        },
+        "type": "object",
+        "required": [
+          "method",
+          "amount"
+        ],
+        "title": "PaymentInput",
+        "description": "Money that a staff member received or gave back."
+      },
+      "PaymentKind": {
+        "type": "string",
+        "enum": [
+          "payment",
+          "refund"
+        ],
+        "title": "PaymentKind",
+        "description": "Which way the money went."
+      },
+      "PaymentMethod": {
+        "type": "string",
+        "enum": [
+          "cash",
+          "mobile_wallet",
+          "card",
+          "bank_transfer",
+          "other"
+        ],
+        "title": "PaymentMethod",
+        "description": "How the money was handed over."
+      },
+      "PaymentStatus": {
+        "type": "string",
+        "enum": [
+          "unpaid",
+          "partly_paid",
+          "paid",
+          "refunded"
+        ],
+        "title": "PaymentStatus",
+        "description": "How much of an order is settled. Worked out from its payments, never stored."
+      },
+      "PaymentView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PaymentKind"
+          },
+          "method": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "paid_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Paid At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "method",
+          "amount",
+          "reference",
+          "paid_at"
+        ],
+        "title": "PaymentView",
+        "description": "A payment as shown to staff."
       },
       "ProductChanges": {
         "properties": {
@@ -3149,6 +4748,16 @@
           "is_active": {
             "type": "boolean",
             "title": "Is Active"
+          },
+          "stock": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StockView"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -3158,7 +4767,8 @@
           "category",
           "unit_price",
           "id",
-          "is_active"
+          "is_active",
+          "stock"
         ],
         "title": "ProductView",
         "description": "A product as shown to staff."
@@ -3254,7 +4864,8 @@
             "enum": [
               "new_order",
               "duplicate_delivery",
-              "unknown_product"
+              "unknown_product",
+              "new_message"
             ],
             "title": "Scenario"
           }
@@ -3265,6 +4876,29 @@
         ],
         "title": "ScenarioRequest",
         "description": "Which test situation to simulate."
+      },
+      "Settlement": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/PaymentStatus"
+          },
+          "due": {
+            "type": "string",
+            "title": "Due"
+          },
+          "refundable": {
+            "type": "string",
+            "title": "Refundable"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "due",
+          "refundable"
+        ],
+        "title": "Settlement",
+        "description": "How the payments of an order add up."
       },
       "StatusChange": {
         "properties": {
@@ -3279,6 +4913,58 @@
         "title": "StatusChange",
         "description": "A request to move an order to another status."
       },
+      "StockCount": {
+        "properties": {
+          "on_hand": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "On Hand"
+          },
+          "reorder_level": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Reorder Level",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "on_hand"
+        ],
+        "title": "StockCount",
+        "description": "The number found on the shelf. Counting a product starts tracking it."
+      },
+      "StockView": {
+        "properties": {
+          "on_hand": {
+            "type": "integer",
+            "title": "On Hand"
+          },
+          "reserved": {
+            "type": "integer",
+            "title": "Reserved"
+          },
+          "available": {
+            "type": "integer",
+            "title": "Available"
+          },
+          "reorder_level": {
+            "type": "integer",
+            "title": "Reorder Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "on_hand",
+          "reserved",
+          "available",
+          "reorder_level"
+        ],
+        "title": "StockView",
+        "description": "The stock of a product as shown to staff."
+      },
       "Summary": {
         "properties": {
           "filter": {
@@ -3291,6 +4977,9 @@
           },
           "totals": {
             "$ref": "#/components/schemas/SalesTotals"
+          },
+          "cash_and_delivery": {
+            "$ref": "#/components/schemas/CashAndDelivery"
           },
           "daily": {
             "items": {
@@ -3315,6 +5004,7 @@
           "filter",
           "generated_at",
           "totals",
+          "cash_and_delivery",
           "daily",
           "channels",
           "open_work"
@@ -3356,6 +5046,17 @@
               }
             ],
             "title": "Order Id"
+          },
+          "activation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activation Id"
           }
         },
         "type": "object",
@@ -3422,6 +5123,17 @@
               }
             ],
             "title": "Order Id"
+          },
+          "activation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activation Id"
           },
           "id": {
             "type": "string",

@@ -137,7 +137,7 @@ export interface paths {
         };
         /**
          * List Products
-         * @description List products by SKU.
+         * @description List products by SKU, optionally only those that are running out.
          */
         get: operations["list_products_api_v1_products_get"];
         put?: never;
@@ -172,6 +172,46 @@ export interface paths {
         patch: operations["edit_product_api_v1_products__product_id__patch"];
         trace?: never;
     };
+    "/api/v1/products/{product_id}/stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Count Stock
+         * @description Record how many are on the shelf.
+         */
+        post: operations["count_stock_api_v1_products__product_id__stock_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{product_id}/stock/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Movements
+         * @description List what changed the number on the shelf, newest first.
+         */
+        get: operations["list_movements_api_v1_products__product_id__stock_movements_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders": {
         parameters: {
             query?: never;
@@ -181,7 +221,7 @@ export interface paths {
         };
         /**
          * List Orders
-         * @description List orders, newest first, optionally by status and source.
+         * @description List orders, newest first, optionally by status and source, or only the late ones.
          */
         get: operations["list_orders_api_v1_orders_get"];
         put?: never;
@@ -236,6 +276,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/{order_id}/delivery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit Order Delivery
+         * @description Save the courier, the tracking code or the promised day.
+         */
+        patch: operations["edit_order_delivery_api_v1_orders__order_id__delivery_patch"];
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Payment
+         * @description Record a payment or a refund. Send an Idempotency-Key header to make retries safe.
+         */
+        post: operations["add_payment_api_v1_orders__order_id__payments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Conversations
+         * @description List conversations, the latest message first.
+         */
+        get: operations["list_conversations_api_v1_conversations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{conversation_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change Conversation Status
+         * @description Mark a conversation as handled, or open it again.
+         */
+        post: operations["change_conversation_status_api_v1_conversations__conversation_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{conversation_id}/customer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save Contact
+         * @description Save the person as a customer.
+         */
+        post: operations["save_contact_api_v1_conversations__conversation_id__customer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{conversation_id}/lead": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Lead
+         * @description Turn a conversation into a lead.
+         */
+        post: operations["create_lead_api_v1_conversations__conversation_id__lead_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/leads": {
         parameters: {
             query?: never;
@@ -278,6 +438,50 @@ export interface paths {
          * @description Change some fields of a lead, such as its stage.
          */
         patch: operations["edit_lead_api_v1_leads__lead_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/activations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Activations
+         * @description List activations with their results, the latest first.
+         */
+        get: operations["list_activations_api_v1_activations_get"];
+        put?: never;
+        /**
+         * Create Activation
+         * @description Plan an activation.
+         */
+        post: operations["create_activation_api_v1_activations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/activations/{activation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit Activation
+         * @description Change some fields, such as the stage or the money spent.
+         */
+        patch: operations["edit_activation_api_v1_activations__activation_id__patch"];
         trace?: never;
     };
     "/api/v1/tasks": {
@@ -402,6 +606,26 @@ export interface paths {
          * @description Store a signed event and answer at once; processing happens separately.
          */
         post: operations["accept_webhook_api_v1_webhooks__provider__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/webhooks/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Confirm Meta Webhook
+         * @description Answer the test that Meta runs when the webhook is set up.
+         */
+        get: operations["confirm_meta_webhook_api_v1_webhooks_meta_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -552,6 +776,98 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * ActivationChanges
+         * @description Fields staff may edit. Fields left out stay as they are.
+         */
+        ActivationChanges: {
+            /** Name */
+            name?: string | null;
+            stage?: components["schemas"]["ActivationStage"] | null;
+            /** Budget */
+            budget?: number | string | null;
+            /** Spent */
+            spent?: number | string | null;
+        };
+        /**
+         * ActivationInput
+         * @description A planned action with its days and its budget.
+         */
+        ActivationInput: {
+            /** Name */
+            name: string;
+            /** Channel */
+            channel: string;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /**
+             * Budget
+             * @default 0.00
+             */
+            budget: number | string;
+            /**
+             * Currency
+             * @default BDT
+             */
+            currency: string;
+        };
+        /**
+         * ActivationStage
+         * @description How far a planned action has progressed.
+         * @enum {string}
+         */
+        ActivationStage: "planned" | "running" | "done" | "cancelled";
+        /**
+         * ActivationView
+         * @description An activation with what came of it.
+         */
+        ActivationView: {
+            /** Name */
+            name: string;
+            /** Channel */
+            channel: string;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /**
+             * Budget
+             * @default 0.00
+             */
+            budget: string;
+            /**
+             * Currency
+             * @default BDT
+             */
+            currency: string;
+            /** Id */
+            id: string;
+            stage: components["schemas"]["ActivationStage"];
+            /** Spent */
+            spent: string;
+            /** Leads */
+            leads: number;
+            /** Won Leads */
+            won_leads: number;
+            /** Won Value */
+            won_value: string;
+            /** Open Tasks */
+            open_tasks: number;
+        };
         /** Body_preview_import_api_v1_imports_post */
         Body_preview_import_api_v1_imports_post: {
             /** Kind */
@@ -561,6 +877,18 @@ export interface components {
              * Format: binary
              */
             file: string;
+        };
+        /**
+         * CashAndDelivery
+         * @description Money that moved and parcels that arrived in the period.
+         */
+        CashAndDelivery: {
+            /** Received */
+            received: string;
+            /** Due */
+            due: string;
+            /** On Time Rate */
+            on_time_rate: number | null;
         };
         /**
          * ChannelSales
@@ -573,6 +901,42 @@ export interface components {
             orders: number;
             /** Net Sales */
             net_sales: string;
+        };
+        /**
+         * ConversationStatus
+         * @description Whether someone still has to look at a conversation.
+         * @enum {string}
+         */
+        ConversationStatus: "open" | "handled";
+        /**
+         * ConversationStatusChange
+         * @description A request to close or reopen a conversation.
+         */
+        ConversationStatusChange: {
+            status: components["schemas"]["ConversationStatus"];
+        };
+        /**
+         * ConversationView
+         * @description A conversation as shown to staff.
+         */
+        ConversationView: {
+            /** Id */
+            id: string;
+            /** Channel */
+            channel: string;
+            /** Contact Name */
+            contact_name: string | null;
+            customer: components["schemas"]["CustomerRef"] | null;
+            /** Lead Id */
+            lead_id: string | null;
+            status: components["schemas"]["ConversationStatus"];
+            /**
+             * Last Message At
+             * Format: date-time
+             */
+            last_message_at: string;
+            /** Messages */
+            messages: components["schemas"]["MessageView"][];
         };
         /**
          * CustomerChanges
@@ -603,6 +967,16 @@ export interface components {
             district?: string | null;
             /** External Id */
             external_id?: string | null;
+        };
+        /**
+         * CustomerRef
+         * @description The part of a customer shown beside other records.
+         */
+        CustomerRef: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
         };
         /**
          * CustomerView
@@ -639,6 +1013,55 @@ export interface components {
             orders: number;
             /** Net Sales */
             net_sales: string;
+        };
+        /**
+         * DeliveryDetails
+         * @description What staff know about a parcel. Fields left out stay as they are.
+         */
+        DeliveryDetails: {
+            /** Courier */
+            courier?: string | null;
+            /** Tracking Reference */
+            tracking_reference?: string | null;
+            /** Promised On */
+            promised_on?: string | null;
+        };
+        /**
+         * DeliveryView
+         * @description A parcel as shown to staff.
+         */
+        DeliveryView: {
+            /** Courier */
+            courier: string | null;
+            /** Tracking Reference */
+            tracking_reference: string | null;
+            /** Promised On */
+            promised_on: string | null;
+            /** Shipped At */
+            shipped_at: string | null;
+            /** Delivered At */
+            delivered_at: string | null;
+            /**
+             * Is Overdue
+             * @description Whether the promised day has passed without the parcel arriving.
+             */
+            readonly is_overdue: boolean;
+        };
+        /**
+         * Direction
+         * @description Who wrote a message.
+         * @enum {string}
+         */
+        Direction: "inbound" | "outbound";
+        /** Envelope[ActivationView] */
+        Envelope_ActivationView_: {
+            data: components["schemas"]["ActivationView"];
+            meta?: components["schemas"]["Meta"];
+        };
+        /** Envelope[ConversationView] */
+        Envelope_ConversationView_: {
+            data: components["schemas"]["ConversationView"];
+            meta?: components["schemas"]["Meta"];
         };
         /** Envelope[CustomerView] */
         Envelope_CustomerView_: {
@@ -706,6 +1129,18 @@ export interface components {
             };
             meta?: components["schemas"]["Meta"];
         };
+        /** Envelope[list[ActivationView]] */
+        Envelope_list_ActivationView__: {
+            /** Data */
+            data: components["schemas"]["ActivationView"][];
+            meta?: components["schemas"]["Meta"];
+        };
+        /** Envelope[list[ConversationView]] */
+        Envelope_list_ConversationView__: {
+            /** Data */
+            data: components["schemas"]["ConversationView"][];
+            meta?: components["schemas"]["Meta"];
+        };
         /** Envelope[list[CustomerView]] */
         Envelope_list_CustomerView__: {
             /** Data */
@@ -728,6 +1163,12 @@ export interface components {
         Envelope_list_LeadView__: {
             /** Data */
             data: components["schemas"]["LeadView"][];
+            meta?: components["schemas"]["Meta"];
+        };
+        /** Envelope[list[MovementView]] */
+        Envelope_list_MovementView__: {
+            /** Data */
+            data: components["schemas"]["MovementView"][];
             meta?: components["schemas"]["Meta"];
         };
         /** Envelope[list[OrderView]] */
@@ -837,6 +1278,16 @@ export interface components {
             estimated_value?: number | string | null;
         };
         /**
+         * LeadFromConversation
+         * @description What the person wants, in a few words.
+         */
+        LeadFromConversation: {
+            /** Title */
+            title: string;
+            /** Activation Id */
+            activation_id?: string | null;
+        };
+        /**
          * LeadInput
          * @description A possible sale to follow.
          */
@@ -857,6 +1308,8 @@ export interface components {
              * @default BDT
              */
             currency: string;
+            /** Activation Id */
+            activation_id?: string | null;
         };
         /**
          * LeadStage
@@ -885,6 +1338,8 @@ export interface components {
              * @default BDT
              */
             currency: string;
+            /** Activation Id */
+            activation_id?: string | null;
             /** Id */
             id: string;
             stage: components["schemas"]["LeadStage"];
@@ -937,6 +1392,22 @@ export interface components {
             notes?: string | null;
         };
         /**
+         * MessageView
+         * @description One message as shown to staff.
+         */
+        MessageView: {
+            /** Id */
+            id: string;
+            direction: components["schemas"]["Direction"];
+            /** Text */
+            text: string;
+            /**
+             * Sent At
+             * Format: date-time
+             */
+            sent_at: string;
+        };
+        /**
          * Meta
          * @description Details about the response itself.
          */
@@ -947,6 +1418,33 @@ export interface components {
             total?: number | null;
         };
         /**
+         * MovementView
+         * @description One change to the number on the shelf.
+         */
+        MovementView: {
+            /** Id */
+            id: string;
+            /** Change */
+            change: number;
+            /** On Hand After */
+            on_hand_after: number;
+            /** Reason */
+            reason: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * NewContact
+         * @description The name under which to save the person as a customer.
+         */
+        NewContact: {
+            /** Name */
+            name: string;
+        };
+        /**
          * OpenWork
          * @description Things that need attention now, whatever the period.
          */
@@ -955,20 +1453,16 @@ export interface components {
             overdue_tasks: number;
             /** Orders To Ship */
             orders_to_ship: number;
+            /** Late Deliveries */
+            late_deliveries: number;
+            /** Open Conversations */
+            open_conversations: number;
+            /** Low Stock Products */
+            low_stock_products: number;
             /** Quarantined Events */
             quarantined_events: number;
             /** Lead Conversion Rate */
             lead_conversion_rate: number;
-        };
-        /**
-         * OrderCustomerView
-         * @description The part of a customer shown beside an order.
-         */
-        OrderCustomerView: {
-            /** Id */
-            id: string;
-            /** Name */
-            name: string;
         };
         /**
          * OrderItemInput
@@ -1022,7 +1516,7 @@ export interface components {
             source: string;
             /** External Order Id */
             external_order_id: string;
-            customer: components["schemas"]["OrderCustomerView"];
+            customer: components["schemas"]["CustomerRef"];
             /** Customer Match Reason */
             customer_match_reason: string;
             status: components["schemas"]["OrderStatus"];
@@ -1045,11 +1539,66 @@ export interface components {
             notes: string | null;
             /** Items */
             items: components["schemas"]["OrderItemView"][];
+            /** Payments */
+            payments: components["schemas"]["PaymentView"][];
+            delivery: components["schemas"]["DeliveryView"] | null;
             /**
              * Next Statuses
              * @description The statuses staff may choose next, the usual one first.
              */
             readonly next_statuses: components["schemas"]["OrderStatus"][];
+            /** @description What is paid, due and refundable. */
+            readonly settlement: components["schemas"]["Settlement"];
+        };
+        /**
+         * PaymentInput
+         * @description Money that a staff member received or gave back.
+         */
+        PaymentInput: {
+            /** @default payment */
+            kind: components["schemas"]["PaymentKind"];
+            method: components["schemas"]["PaymentMethod"];
+            /** Amount */
+            amount: number | string;
+            /** Reference */
+            reference?: string | null;
+        };
+        /**
+         * PaymentKind
+         * @description Which way the money went.
+         * @enum {string}
+         */
+        PaymentKind: "payment" | "refund";
+        /**
+         * PaymentMethod
+         * @description How the money was handed over.
+         * @enum {string}
+         */
+        PaymentMethod: "cash" | "mobile_wallet" | "card" | "bank_transfer" | "other";
+        /**
+         * PaymentStatus
+         * @description How much of an order is settled. Worked out from its payments, never stored.
+         * @enum {string}
+         */
+        PaymentStatus: "unpaid" | "partly_paid" | "paid" | "refunded";
+        /**
+         * PaymentView
+         * @description A payment as shown to staff.
+         */
+        PaymentView: {
+            /** Id */
+            id: string;
+            kind: components["schemas"]["PaymentKind"];
+            method: components["schemas"]["PaymentMethod"];
+            /** Amount */
+            amount: string;
+            /** Reference */
+            reference: string | null;
+            /**
+             * Paid At
+             * Format: date-time
+             */
+            paid_at: string;
         };
         /**
          * ProductChanges
@@ -1106,6 +1655,7 @@ export interface components {
             id: string;
             /** Is Active */
             is_active: boolean;
+            stock: components["schemas"]["StockView"] | null;
         };
         /**
          * ReportFilter
@@ -1162,7 +1712,18 @@ export interface components {
              * Scenario
              * @enum {string}
              */
-            scenario: "new_order" | "duplicate_delivery" | "unknown_product";
+            scenario: "new_order" | "duplicate_delivery" | "unknown_product" | "new_message";
+        };
+        /**
+         * Settlement
+         * @description How the payments of an order add up.
+         */
+        Settlement: {
+            status: components["schemas"]["PaymentStatus"];
+            /** Due */
+            due: string;
+            /** Refundable */
+            refundable: string;
         };
         /**
          * StatusChange
@@ -1170,6 +1731,33 @@ export interface components {
          */
         StatusChange: {
             status: components["schemas"]["OrderStatus"];
+        };
+        /**
+         * StockCount
+         * @description The number found on the shelf. Counting a product starts tracking it.
+         */
+        StockCount: {
+            /** On Hand */
+            on_hand: number;
+            /**
+             * Reorder Level
+             * @default 0
+             */
+            reorder_level: number;
+        };
+        /**
+         * StockView
+         * @description The stock of a product as shown to staff.
+         */
+        StockView: {
+            /** On Hand */
+            on_hand: number;
+            /** Reserved */
+            reserved: number;
+            /** Available */
+            available: number;
+            /** Reorder Level */
+            reorder_level: number;
         };
         /**
          * Summary
@@ -1183,6 +1771,7 @@ export interface components {
              */
             generated_at: string;
             totals: components["schemas"]["SalesTotals"];
+            cash_and_delivery: components["schemas"]["CashAndDelivery"];
             /** Daily */
             daily: components["schemas"]["DailySales"][];
             /** Channels */
@@ -1205,6 +1794,8 @@ export interface components {
             lead_id?: string | null;
             /** Order Id */
             order_id?: string | null;
+            /** Activation Id */
+            activation_id?: string | null;
         };
         /**
          * TaskStatus
@@ -1235,6 +1826,8 @@ export interface components {
             lead_id?: string | null;
             /** Order Id */
             order_id?: string | null;
+            /** Activation Id */
+            activation_id?: string | null;
             /** Id */
             id: string;
             status: components["schemas"]["TaskStatus"];
@@ -1486,6 +2079,7 @@ export interface operations {
     list_products_api_v1_products_get: {
         parameters: {
             query?: {
+                low_stock?: boolean;
                 limit?: number;
                 offset?: number;
             };
@@ -1583,11 +2177,81 @@ export interface operations {
             };
         };
     };
+    count_stock_api_v1_products__product_id__stock_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockCount"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_ProductView_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_movements_api_v1_products__product_id__stock_movements_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_list_MovementView__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_orders_api_v1_orders_get: {
         parameters: {
             query?: {
                 status?: components["schemas"]["OrderStatus"] | null;
                 source?: string | null;
+                late?: boolean;
                 limit?: number;
                 offset?: number;
             };
@@ -1718,6 +2382,216 @@ export interface operations {
             };
         };
     };
+    edit_order_delivery_api_v1_orders__order_id__delivery_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliveryDetails"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_OrderView_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_payment_api_v1_orders__order_id__payments_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_OrderView_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_conversations_api_v1_conversations_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["ConversationStatus"] | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_list_ConversationView__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_conversation_status_api_v1_conversations__conversation_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversationStatusChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_ConversationView_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_contact_api_v1_conversations__conversation_id__customer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewContact"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_ConversationView_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_lead_api_v1_conversations__conversation_id__lead_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadFromConversation"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_LeadView_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_leads_api_v1_leads_get: {
         parameters: {
             query?: {
@@ -1805,6 +2679,106 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Envelope_LeadView_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_activations_api_v1_activations_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_list_ActivationView__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_activation_api_v1_activations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivationInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_ActivationView_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_activation_api_v1_activations__activation_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                activation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivationChanges"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_ActivationView_"];
                 };
             };
             /** @description Validation Error */
@@ -2064,6 +3038,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Envelope_dict_str__bool__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_meta_webhook_api_v1_webhooks_meta_get: {
+        parameters: {
+            query: {
+                "hub.mode": string;
+                "hub.verify_token": string;
+                "hub.challenge": string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
                 };
             };
             /** @description Validation Error */
