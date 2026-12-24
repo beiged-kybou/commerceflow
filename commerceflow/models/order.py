@@ -8,6 +8,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from commerceflow.db.base import Base, Money, primary_key
 from commerceflow.models.customer import Customer
+from commerceflow.models.delivery import Delivery
+from commerceflow.models.payment import Payment
 from commerceflow.models.product import Product
 
 
@@ -48,6 +50,8 @@ class Order(Base):
     items: Mapped[list["OrderItem"]] = relationship(
         cascade="all, delete-orphan", lazy="selectin", order_by="OrderItem.line_number"
     )
+    payments: Mapped[list[Payment]] = relationship(lazy="selectin", order_by=Payment.paid_at)
+    delivery: Mapped[Delivery | None] = relationship(lazy="selectin")
 
 
 class OrderItem(Base):

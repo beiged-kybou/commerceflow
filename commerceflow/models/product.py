@@ -1,9 +1,10 @@
 """The catalogue of things that can be sold."""
 
 from sqlalchemy import CheckConstraint
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from commerceflow.db.base import Base, Money, primary_key
+from commerceflow.models.stock import StockLevel
 
 
 class Product(Base):
@@ -19,3 +20,5 @@ class Product(Base):
     unit_price: Mapped[Money]
     currency: Mapped[str]
     is_active: Mapped[bool] = mapped_column(default=True)
+
+    stock: Mapped[StockLevel | None] = relationship(lazy="selectin")
