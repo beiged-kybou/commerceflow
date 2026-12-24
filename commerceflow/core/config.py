@@ -24,8 +24,13 @@ class Settings(BaseSettings):
 
     simulated_webhook_secret: str = ""
     woocommerce_webhook_secret: str = ""
+    meta_app_secret: str = ""
+    meta_verify_token: str = ""
+    cron_secret: str = ""
     process_events_inline: bool = False
     metrics_enabled: bool = True
+    # Header in which a trusted proxy puts the caller's address. Empty when there is none.
+    client_address_header: str = ""
 
     max_upload_bytes: int = 2_000_000
     max_event_attempts: int = 5

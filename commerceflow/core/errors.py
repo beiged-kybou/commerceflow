@@ -34,3 +34,9 @@ class PermissionDeniedError(DomainError):
     """The caller is known but not allowed to do this."""
 
     status_code = 403
+
+
+class TooManyAttemptsError(DomainError):
+    """The caller must wait before trying again."""
+
+    status_code = 429
