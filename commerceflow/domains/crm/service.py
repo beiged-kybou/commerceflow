@@ -6,7 +6,7 @@ from commerceflow.db.base import Base, utc_now
 from commerceflow.db.queries import get_or_404
 from commerceflow.domains.audit import service as audit
 from commerceflow.domains.crm.schemas import LeadInput, TaskInput
-from commerceflow.models import Customer, Lead, Order, Task, TaskStatus, User
+from commerceflow.models import Activation, Customer, Lead, Order, Task, TaskStatus, User
 
 
 def _require_if_given(session: Session, model: type[Base], record_id: str | None) -> None:
@@ -18,6 +18,7 @@ def _require_if_given(session: Session, model: type[Base], record_id: str | None
 def create_lead(session: Session, details: LeadInput) -> Lead:
     """Add a lead."""
     _require_if_given(session, Customer, details.customer_id)
+    _require_if_given(session, Activation, details.activation_id)
     lead = Lead(**details.model_dump())
     session.add(lead)
     session.flush()
@@ -28,6 +29,7 @@ def create_task(session: Session, details: TaskInput) -> Task:
     """Add a follow-up task."""
     _require_if_given(session, Lead, details.lead_id)
     _require_if_given(session, Order, details.order_id)
+    _require_if_given(session, Activation, details.activation_id)
     task = Task(**details.model_dump())
     session.add(task)
     session.flush()

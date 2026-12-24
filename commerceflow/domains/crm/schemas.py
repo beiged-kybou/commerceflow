@@ -17,6 +17,7 @@ class LeadInput(BaseModel):
     customer_id: str | None = None
     estimated_value: MoneyAmount = ZERO
     currency: CurrencyCode = "BDT"
+    activation_id: str | None = None
 
 
 class LeadChanges(BaseModel):
@@ -44,6 +45,7 @@ class TaskInput(BaseModel):
     due_at: AwareDatetime
     lead_id: str | None = None
     order_id: str | None = None
+    activation_id: str | None = None
 
 
 class TaskStatusChange(BaseModel):
