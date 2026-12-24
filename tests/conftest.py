@@ -5,7 +5,7 @@ from collections.abc import Callable, Iterator
 
 # Set before the application is imported, because it reads its settings at import.
 os.environ["DATABASE_URL"] = os.environ.get(
-    "TEST_DATABASE_URL", "postgresql+psycopg://app:app@localhost:5440/commerceflow_test"
+    "TEST_DATABASE_URL", "postgresql+psycopg://app:app@127.0.0.1:5440/commerceflow_test"
 )
 os.environ["JWT_SECRET"] = "test-only-secret-that-is-long-enough"
 os.environ["SIMULATED_WEBHOOK_SECRET"] = "test-simulated-secret"
