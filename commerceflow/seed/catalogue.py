@@ -43,12 +43,12 @@ PAYMENT_METHODS = {"cash": 48, "mobile_wallet": 36, "card": 12, "bank_transfer":
 
 # name, channel, first day and last day counted from today, stage, share of the budget spent
 ACTIVATIONS = [
-    ("Eid collection on Facebook", "facebook", -78, -64, "done", "0.96"),
-    ("Monsoon home sale", "website", -52, -45, "done", "1.08"),
+    ("New saree collection", "facebook", -78, -64, "done", "0.96"),
+    ("Home textiles sale", "website", -52, -45, "done", "1.08"),
     ("Handloom stories", "instagram", -30, -9, "done", "0.88"),
-    ("Winter street fair", "event", -6, 5, "running", "0.55"),
+    ("Street fair", "event", -6, 5, "running", "0.55"),
     ("Boutique visits", "phone", -3, 14, "running", "0.20"),
-    ("New year gift boxes", "whatsapp", 6, 13, "planned", "0"),
+    ("Gift boxes for offices", "whatsapp", 6, 13, "planned", "0"),
 ]
 
 # channel, who wrote, then their messages and our replies in turn

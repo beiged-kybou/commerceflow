@@ -53,8 +53,8 @@ def _known_customer(session: Session, details: MessageInput) -> Customer | None:
     return match.customer if match else None
 
 
-def record_message(session: Session, details: MessageInput) -> None:
-    """Add a message to its conversation. A new question reopens a handled one."""
+def record_message(session: Session, details: MessageInput) -> Conversation:
+    """Add a message to its conversation and return it. A new question reopens a handled one."""
     conversation = _open_conversation(session, details)
     session.add(
         Message(
@@ -70,6 +70,7 @@ def record_message(session: Session, details: MessageInput) -> None:
     if details.direction is Direction.INBOUND:
         conversation.status = ConversationStatus.OPEN
     session.flush()
+    return conversation
 
 
 def save_as_customer(

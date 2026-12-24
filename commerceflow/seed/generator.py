@@ -19,7 +19,7 @@ from commerceflow.domains.orders.channel import record_order
 from commerceflow.domains.products.service import create_product
 from commerceflow.domains.stock.schemas import StockCount
 from commerceflow.domains.stock.service import record_count
-from commerceflow.models import Direction, LeadStage, Product
+from commerceflow.models import ConversationStatus, Direction, LeadStage, Product
 from commerceflow.seed import catalogue
 from commerceflow.seed.orders import complete_order, make_customers, make_order
 
@@ -54,7 +54,7 @@ def seed_stock(session: Session, random: Random) -> None:
 
 
 def seed_conversations(session: Session, random: Random, now: datetime) -> None:
-    """Fill the inbox. The other side always writes first."""
+    """Fill the inbox. The other side always writes first; an answer closes the chat."""
     for number, (channel, name, texts) in enumerate(catalogue.CONVERSATIONS, start=1):
         started_at = now - timedelta(hours=random.randint(2, 70))
         for turn, text in enumerate(texts):
@@ -66,7 +66,9 @@ def seed_conversations(session: Session, random: Random, now: datetime) -> None:
                 text=text,
                 sent_at=started_at + timedelta(minutes=9 * turn),
             )
-            record_message(session, details)
+            conversation = record_message(session, details)
+        if details.direction is Direction.OUTBOUND:
+            conversation.status = ConversationStatus.HANDLED
 
 
 def seed_activations(session: Session, random: Random, now: datetime) -> list[str]:
