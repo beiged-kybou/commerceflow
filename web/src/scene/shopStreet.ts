@@ -43,6 +43,10 @@ function drawTree(context: Context, palette: Palette, x: number, ground: number,
   box(context, palette.trunk, x + size / 2 - 1, ground - 8, 2, 8);
   box(context, palette.leaf, x + 2, crownTop, size - 4, size);
   box(context, palette.leaf, x, crownTop + 2, size, size - 4);
+  // A few gaps in the leaves show the trunk colour, which gives the crown some depth.
+  for (const [across, down] of [[0.3, 0.45], [0.65, 0.3], [0.55, 0.7]] as const) {
+    box(context, palette.trunk, x + size * across, crownTop + size * down, 2, 1);
+  }
   box(context, palette.cap, x + 2, crownTop, size - 4, 2);
 }
 
