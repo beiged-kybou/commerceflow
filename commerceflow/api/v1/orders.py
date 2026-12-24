@@ -10,7 +10,7 @@ from commerceflow.api.dependencies import PagingDep, SessionDep, StaffUser
 from commerceflow.api.envelope import Envelope, wrap, wrap_page
 from commerceflow.db.queries import get_or_404, paginate
 from commerceflow.domains.deliveries.schemas import DeliveryDetails
-from commerceflow.domains.deliveries.service import edit_delivery
+from commerceflow.domains.deliveries.service import edit_delivery, is_late
 from commerceflow.domains.orders import service
 from commerceflow.domains.orders.schemas import ManualOrderInput, OrderView, StatusChange
 from commerceflow.domains.payments.schemas import PaymentInput
@@ -27,13 +27,16 @@ def list_orders(
     paging: PagingDep,
     status: OrderStatus | None = None,
     source: str | None = None,
+    late: bool = False,
 ) -> dict[str, Any]:
-    """List orders, newest first, optionally by status and source."""
+    """List orders, newest first, optionally by status and source, or only the late ones."""
     statement = select(Order).order_by(Order.ordered_at.desc(), Order.id)
     if status:
         statement = statement.where(Order.status == status)
     if source:
         statement = statement.where(Order.source == source)
+    if late:
+        statement = statement.join(Order.delivery).where(is_late())
     return wrap_page(paginate(session, statement, paging.limit, paging.offset))
 
 

@@ -12,16 +12,20 @@ from commerceflow.domains.audit import service as audit
 from commerceflow.domains.products import service
 from commerceflow.domains.products.schemas import ProductChanges, ProductInput, ProductView
 from commerceflow.domains.stock.schemas import MovementView, StockCount
-from commerceflow.domains.stock.service import record_count
+from commerceflow.domains.stock.service import is_low, record_count
 from commerceflow.models import Product, StockMovement
 
 router = APIRouter(prefix="/products", tags=["products"])
 
 
 @router.get("", response_model=Envelope[list[ProductView]])
-def list_products(session: SessionDep, _: CurrentUser, paging: PagingDep) -> dict[str, Any]:
-    """List products by SKU."""
+def list_products(
+    session: SessionDep, _: CurrentUser, paging: PagingDep, low_stock: bool = False
+) -> dict[str, Any]:
+    """List products by SKU, optionally only those that are running out."""
     statement = select(Product).order_by(Product.sku)
+    if low_stock:
+        statement = statement.join(Product.stock).where(is_low())
     return wrap_page(paginate(session, statement, paging.limit, paging.offset))
 
 

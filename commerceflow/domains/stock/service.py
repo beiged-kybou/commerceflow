@@ -2,7 +2,7 @@
 
 from collections.abc import Iterable
 
-from sqlalchemy import func, select
+from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.orm import Session
 
 from commerceflow.core.errors import ConflictError
@@ -10,6 +10,11 @@ from commerceflow.db.base import utc_now
 from commerceflow.domains.stock.holdings import SETS_ASIDE, Holding, difference, holding_of
 from commerceflow.domains.stock.schemas import StockCount
 from commerceflow.models import Order, OrderItem, OrderStatus, Product, StockLevel, StockMovement
+
+
+def is_low() -> ColumnElement[bool]:
+    """Match stock levels that are at or below their reorder level."""
+    return StockLevel.on_hand - StockLevel.reserved <= StockLevel.reorder_level
 
 
 def _lock_levels(session: Session, product_ids: Iterable[str]) -> dict[str, StockLevel]:

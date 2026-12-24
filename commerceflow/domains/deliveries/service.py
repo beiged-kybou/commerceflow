@@ -2,11 +2,21 @@
 
 from datetime import datetime
 
+from sqlalchemy import ColumnElement
 from sqlalchemy.orm import Session
 
+from commerceflow.core.calendar import today
 from commerceflow.domains.audit import service as audit
 from commerceflow.domains.deliveries.schemas import ChannelDelivery, DeliveryDetails
 from commerceflow.models import Delivery, Order, OrderStatus, User
+
+# Orders whose parcel is still expected.
+ON_THE_WAY = [OrderStatus.CONFIRMED, OrderStatus.PROCESSING, OrderStatus.SHIPPED]
+
+
+def is_late() -> ColumnElement[bool]:
+    """Match orders, joined with their parcel, whose promised day has passed."""
+    return Order.status.in_(ON_THE_WAY) & (Delivery.promised_on < today())
 
 
 def _delivery_of(order: Order) -> Delivery:

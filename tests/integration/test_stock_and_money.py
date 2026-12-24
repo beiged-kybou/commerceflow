@@ -161,3 +161,13 @@ def test_promised_day_that_passed_is_overdue(client: TestClient, staff: Headers)
     assert order["delivery"]["is_overdue"]
     work = client.get("/api/v1/reports/summary", headers=staff).json()["data"]["open_work"]
     assert work["late_deliveries"] == 1
+    assert len(client.get("/api/v1/orders?late=true", headers=staff).json()["data"]) == 1
+    move(client, staff, url, "processing", "shipped", "delivered")
+    assert client.get("/api/v1/orders?late=true", headers=staff).json()["data"] == []
+
+
+def test_low_stock_can_be_listed(client: TestClient, staff: Headers) -> None:
+    low = "/api/v1/products?low_stock=true"
+    assert client.get(low, headers=staff).json()["data"] == []
+    count_shelf(client, staff, 2)
+    assert [row["sku"] for row in client.get(low, headers=staff).json()["data"]] == ["SKU-001"]
