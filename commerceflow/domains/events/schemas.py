@@ -1,6 +1,7 @@
 """How inbound events are shown to administrators."""
 
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
@@ -23,3 +24,9 @@ class EventView(BaseModel):
     error_message: str | None
     created_at: datetime
     processed_at: datetime | None
+
+
+class ScenarioRequest(BaseModel):
+    """Which test situation to simulate."""
+
+    scenario: Literal["new_order", "duplicate_delivery", "unknown_product"]
