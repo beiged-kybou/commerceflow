@@ -1,0 +1,93 @@
+{
+  "messenger": {
+    "object": "page",
+    "entry": [
+      {
+        "id": "PAGE",
+        "time": 1458692752480,
+        "messaging": [
+          {
+            "sender": { "id": "PSID-1" },
+            "recipient": { "id": "PAGE" },
+            "timestamp": 1458692752478,
+            "message": { "mid": "m_1", "text": "hello, world!" }
+          },
+          {
+            "sender": { "id": "PAGE" },
+            "recipient": { "id": "PSID-1" },
+            "timestamp": 1458692762478,
+            "message": { "mid": "m_2", "is_echo": true, "attachments": [{ "type": "image", "payload": {} }] }
+          },
+          {
+            "sender": { "id": "PSID-1" },
+            "recipient": { "id": "PAGE" },
+            "timestamp": 1458692772478,
+            "read": { "watermark": 1458692762478 }
+          }
+        ]
+      }
+    ]
+  },
+  "whatsapp": {
+    "object": "whatsapp_business_account",
+    "entry": [
+      {
+        "id": "WABA",
+        "changes": [
+          {
+            "field": "messages",
+            "value": {
+              "messaging_product": "whatsapp",
+              "contacts": [
+                { "profile": { "name": "Sheena Nelson" }, "wa_id": "16505551234", "user_id": "US.13491208655302741918" }
+              ],
+              "messages": [
+                {
+                  "from": "16505551234",
+                  "from_user_id": "US.13491208655302741918",
+                  "id": "wamid.1",
+                  "timestamp": "1749416383",
+                  "type": "text",
+                  "text": { "body": "Does it come in another color?" }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "whatsapp_username": {
+    "object": "whatsapp_business_account",
+    "entry": [
+      {
+        "id": "WABA",
+        "changes": [
+          {
+            "field": "messages",
+            "value": {
+              "contacts": [{ "profile": { "name": "Ana", "username": "ana" }, "user_id": "US.2" }],
+              "messages": [
+                { "from_user_id": "US.2", "id": "wamid.2", "timestamp": "1749416383", "type": "text", "text": { "body": "Hi" } }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "whatsapp_status": {
+    "object": "whatsapp_business_account",
+    "entry": [
+      {
+        "id": "WABA",
+        "changes": [
+          {
+            "field": "messages",
+            "value": { "statuses": [{ "id": "wamid.3", "status": "delivered", "timestamp": "1750263773" }] }
+          }
+        ]
+      }
+    ]
+  }
+}
