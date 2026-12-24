@@ -48,8 +48,9 @@ SELECT (SELECT COUNT(*) FROM tasks WHERE status = 'open' AND due_at < now()) AS 
 """
 
 # Order lines in the canonical import format. Customers appear only as internal ids.
+# Orders entered by hand have no outside number, so their own id takes its place.
 ORDER_LINES = """
-SELECT o.source, o.external_order_id, o.ordered_at, o.customer_id AS customer_external_id,
+SELECT o.source, COALESCE(o.external_order_id, o.id) AS external_order_id, o.ordered_at, o.customer_id AS customer_external_id,
        o.currency, o.status, i.sku, p.name AS product_name, i.quantity, i.unit_price,
        i.discount AS discount_amount
 FROM orders o
