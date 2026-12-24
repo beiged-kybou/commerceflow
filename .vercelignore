@@ -1,0 +1,8 @@
+# Files the live site does not need.
+.env
+.venv
+tests
+docs
+infra
+web/node_modules
+web/dist

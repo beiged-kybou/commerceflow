@@ -22,6 +22,18 @@ dependencies = [
 [dependency-groups]
 dev = ["httpx>=0.28", "mypy>=1.13", "pytest>=8.3", "pytest-cov>=6.0", "ruff>=0.8", "types-openpyxl>=3.1"]
 
+[tool.vercel]
+entrypoint = "commerceflow.main:app"
+
+[tool.vercel.scripts]
+# Runs on every deployment: build the interface, then update the tables.
+build = "npm --prefix web ci && npm --prefix web run build && python -m alembic upgrade head"
+
+[tool.vercel.fastapi.static]
+# The interface is public, so the CDN may serve it without passing through Python.
+cdn = true
+exclude = false
+
 [tool.uv]
 package = false
 
