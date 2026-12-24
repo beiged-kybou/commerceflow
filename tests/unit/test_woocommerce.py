@@ -21,7 +21,7 @@ def payload() -> dict[str, Any]:
 
 
 def test_order_maps_to_canonical_fields(payload: dict[str, Any]) -> None:
-    order = WooCommerceConnector().to_order(payload)
+    order = WooCommerceConnector().to_record(payload)
     assert order.external_order_id == "1042"
     assert order.status is OrderStatus.PROCESSING
     assert order.customer.phone == "+8801712345678"
@@ -31,11 +31,11 @@ def test_order_maps_to_canonical_fields(payload: dict[str, Any]) -> None:
 def test_line_total_matches_provider_when_unit_price_does_not_divide(
     payload: dict[str, Any],
 ) -> None:
-    item = WooCommerceConnector().to_order(payload).items[0]
+    item = WooCommerceConnector().to_record(payload).items[0]
     assert item.unit_price == Decimal("333.34")
     assert item.total == Decimal("990.00")
 
 
 def test_unknown_status_is_refused(payload: dict[str, Any]) -> None:
     with pytest.raises(DomainError, match="not mapped"):
-        WooCommerceConnector().to_order({**payload, "status": "custom"})
+        WooCommerceConnector().to_record({**payload, "status": "custom"})

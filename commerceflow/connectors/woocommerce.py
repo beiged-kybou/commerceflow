@@ -16,7 +16,8 @@ from commerceflow.core.money import CENT
 from commerceflow.core.security import signature_matches
 from commerceflow.domains.customers.schemas import CustomerInput
 from commerceflow.domains.orders.schemas import OrderInput, OrderItemInput
-from commerceflow.models import OrderStatus
+from commerceflow.domains.payments.schemas import ChannelPayment
+from commerceflow.models import OrderStatus, PaymentKind, PaymentMethod
 
 # WooCommerce status -> our status. "on-hold" means placed but awaiting payment.
 STATUS_MAP = {
@@ -28,6 +29,14 @@ STATUS_MAP = {
     "cancelled": OrderStatus.CANCELLED,
     "failed": OrderStatus.CANCELLED,
     "refunded": OrderStatus.RETURNED,
+}
+
+
+# WooCommerce payment method -> ours. Plugins add many more, which count as "other".
+METHOD_MAP = {
+    "cod": PaymentMethod.CASH,
+    "bacs": PaymentMethod.BANK_TRANSFER,
+    "stripe": PaymentMethod.CARD,
 }
 
 
@@ -70,6 +79,31 @@ def _map_item(line: dict[str, Any]) -> OrderItemInput:
     )
 
 
+def _map_payments(payload: dict[str, Any]) -> list[ChannelPayment]:
+    """Read the payment and the refunds. An order without a payment date is unpaid."""
+    if not payload.get("date_paid_gmt"):
+        return []
+    method = METHOD_MAP.get(payload.get("payment_method", ""), PaymentMethod.OTHER)
+    paid = ChannelPayment(
+        external_id="paid",
+        method=method,
+        amount=Decimal(payload["total"]),
+        reference=payload.get("transaction_id"),
+        paid_at=_utc(payload["date_paid_gmt"]),  # type: ignore[arg-type]
+    )
+    refunds = [
+        ChannelPayment(
+            external_id=f"refund-{refund['id']}",
+            kind=PaymentKind.REFUND,
+            method=method,
+            amount=abs(Decimal(refund["total"])),
+            paid_at=_utc(payload["date_modified_gmt"]),  # type: ignore[arg-type]
+        )
+        for refund in payload.get("refunds", [])
+    ]
+    return [paid, *refunds]
+
+
 class WooCommerceConnector:
     """Receives order webhooks from a WooCommerce store."""
 
@@ -84,15 +118,17 @@ class WooCommerceConnector:
         secret = get_settings().woocommerce_webhook_secret
         return signature_matches(secret, body, headers.get("x-wc-webhook-signature", ""))
 
-    def parse(self, headers: Mapping[str, str], body: bytes) -> ProviderEvent:
+    def parse(self, headers: Mapping[str, str], body: bytes) -> list[ProviderEvent]:
         """Read the event details, which WooCommerce puts in headers."""
-        return ProviderEvent(
-            external_event_id=headers["x-wc-webhook-delivery-id"],
-            event_type=headers["x-wc-webhook-topic"],
-            payload=json.loads(body),
-        )
+        return [
+            ProviderEvent(
+                external_event_id=headers["x-wc-webhook-delivery-id"],
+                event_type=headers["x-wc-webhook-topic"],
+                payload=json.loads(body),
+            )
+        ]
 
-    def to_order(self, payload: dict[str, Any]) -> OrderInput:
+    def to_record(self, payload: dict[str, Any]) -> OrderInput:
         """Map a WooCommerce order object to the canonical order."""
         return OrderInput(
             source=self.name,
@@ -106,5 +142,6 @@ class WooCommerceConnector:
             shipping=Decimal(payload["shipping_total"]),
             tax=Decimal(payload["total_tax"]),
             expected_total=Decimal(payload["total"]),
+            payments=_map_payments(payload),
             notes=payload.get("customer_note"),
         )
