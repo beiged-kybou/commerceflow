@@ -5,8 +5,17 @@ import { themeValue } from "../theme/pixelCanvas";
 /** Most parcels drawn; a larger number is still given in words beside the scene. */
 export const MAX_PARCELS = 28;
 const PARCEL = 5;
+const PARCEL_STEP = PARCEL + 1;
 const SHOP_WIDTH = 46;
 const SHOP_HEIGHT = 30;
+
+/** Where trees stand, as a share of the width, and how wide their crowns are. */
+const TREES = [
+  { place: 0.02, size: 12 },
+  { place: 0.62, size: 16 },
+  { place: 0.7, size: 20 },
+  { place: 0.9, size: 12 },
+];
 
 type Context = CanvasRenderingContext2D;
 type Palette = Record<
@@ -79,9 +88,9 @@ function drawParcel(context: Context, palette: Palette, x: number, y: number): v
   box(context, palette.dark, x, y + PARCEL - 1, PARCEL, 1);
 }
 
-/** Returns where each parcel sits, in a pile with ever shorter rows. */
-export function stackParcels(count: number): { column: number; row: number }[] {
-  const shown = Math.min(count, MAX_PARCELS);
+/** Returns where each parcel sits, in a pile no wider than `maxColumns`. */
+export function stackParcels(count: number, maxColumns = 7): { column: number; row: number }[] {
+  const shown = Math.min(count, MAX_PARCELS, (maxColumns * (maxColumns + 1)) / 2);
   const places: { column: number; row: number }[] = [];
   let rowLength = 1;
   while ((rowLength * (rowLength + 1)) / 2 < shown) rowLength++;
@@ -93,11 +102,13 @@ export function stackParcels(count: number): { column: number; row: number }[] {
   return places;
 }
 
-/** Draws the pile of parcels waiting to be shipped. */
-function drawParcels(context: Context, palette: Palette, x: number, ground: number, count: number) {
-  for (const { column, row } of stackParcels(count)) {
-    drawParcel(context, palette, x + column * (PARCEL + 1), ground - (row + 1) * PARCEL);
+/** Draws the pile of parcels waiting to be shipped and returns where it ends. */
+function drawParcels(context: Context, palette: Palette, x: number, ground: number, count: number): number {
+  const pile = stackParcels(count, Math.floor((context.canvas.width - x) / PARCEL_STEP));
+  for (const { column, row } of pile) {
+    drawParcel(context, palette, x + column * PARCEL_STEP, ground - (row + 1) * PARCEL);
   }
+  return x + Math.max(0, ...pile.map(({ column }) => column + 1)) * PARCEL_STEP;
 }
 
 /** Draws a delivery rickshaw van. Its wheels blink to look as if they turn. */
@@ -125,11 +136,13 @@ export function drawStreet(
   const shopX = Math.round(width * 0.12);
   context.clearRect(0, 0, width, height);
   drawHills(context, palette, ground);
-  [0.02, 0.62, 0.7, 0.9].forEach((place, index) =>
-    drawTree(context, palette, Math.round(width * place), ground, 12 + (index % 3) * 4),
-  );
   drawShop(context, palette, shopX, ground);
-  drawParcels(context, palette, shopX + SHOP_WIDTH + 6, ground, parcelCount);
+  const pileEnd = drawParcels(context, palette, shopX + SHOP_WIDTH + 6, ground, parcelCount);
+  TREES.forEach(({ place, size }) => {
+    const x = Math.round(width * place);
+    // Narrow screens have no room for trees that would cover the shop or the pile.
+    if (x + size < shopX || x > pileEnd) drawTree(context, palette, x, ground, size);
+  });
   drawVan(context, palette, ((frame * 0.35) % (width + 60)) - 30, ground, frame);
   box(context, palette.ground, 0, ground, width, 3);
 }

@@ -7,6 +7,7 @@ test("shows one parcel per order up to the limit", () => {
   expect(stackParcels(0)).toHaveLength(0);
   expect(stackParcels(7)).toHaveLength(7);
   expect(stackParcels(500)).toHaveLength(MAX_PARCELS);
+  expect(stackParcels(500, 3)).toHaveLength(6);
 });
 
 test("each row is shorter than the one below it", () => {
