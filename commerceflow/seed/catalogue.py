@@ -37,6 +37,31 @@ DISTRICTS = ["Dhaka", "Chattogram", "Sylhet", "Khulna", "Rajshahi", "Gazipur", "
 # channel -> relative share of orders
 CHANNELS = {"website": 34, "facebook": 27, "instagram": 13, "whatsapp": 14, "marketplace": 12}
 
+COURIERS = ["City courier", "Express courier", "Own rider"]
+# payment method -> relative share of orders
+PAYMENT_METHODS = {"cash": 48, "mobile_wallet": 36, "card": 12, "bank_transfer": 4}
+
+# name, channel, first day and last day counted from today, stage, share of the budget spent
+ACTIVATIONS = [
+    ("Eid collection on Facebook", "facebook", -78, -64, "done", "0.96"),
+    ("Monsoon home sale", "website", -52, -45, "done", "1.08"),
+    ("Handloom stories", "instagram", -30, -9, "done", "0.88"),
+    ("Winter street fair", "event", -6, 5, "running", "0.55"),
+    ("Boutique visits", "phone", -3, 14, "running", "0.20"),
+    ("New year gift boxes", "whatsapp", 6, 13, "planned", "0"),
+]
+
+# channel, who wrote, then their messages and our replies in turn
+CONVERSATIONS = [
+    ("instagram", "Mitu K.", ["Is the handloom saree available in blue?"]),
+    ("facebook", "Rakib H.", ["Do you deliver to Rangpur?", "Yes, in two to four days.", "Great"]),
+    ("whatsapp", "Cafe Shapla", ["We need 40 clay tea sets. What is your best price?"]),
+    ("instagram", "Sadia R.", ["The panjabi is lovely! Do you have size XL?"]),
+    ("facebook", "Tanvir A.", ["My parcel has not arrived yet.", "Sorry! I will ask the courier."]),
+    ("whatsapp", "Green Hotel", ["Please send a price list for bedsheets."]),
+    ("instagram", "Nusrat J.", ["Thank you, the scarf is perfect.", "Happy to hear that!"]),
+]
+
 LEAD_TITLES = [
     "Eid gift boxes for an office",
     "Uniform order for a school",
