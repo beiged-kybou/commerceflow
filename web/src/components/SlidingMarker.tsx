@@ -11,6 +11,13 @@ interface Props {
   children: ReactNode;
 }
 
+/** On narrow screens, scrolls the row sideways until the current choice is in view. */
+function centreCurrent(row: HTMLElement): void {
+  const choice = row.querySelector<HTMLElement>(CURRENT);
+  const scroller = row.scrollWidth > row.clientWidth ? row : row.parentElement!;
+  if (choice) scroller.scrollLeft = choice.offsetLeft - (scroller.clientWidth - choice.offsetWidth) / 2;
+}
+
 export function SlidingMarker({ className, current, children }: Props) {
   const rowRef = useRef<HTMLDivElement>(null);
 
@@ -23,6 +30,7 @@ export function SlidingMarker({ className, current, children }: Props) {
       row.style.setProperty("--marker-width", `${choice?.offsetWidth ?? 0}px`);
     };
     place();
+    centreCurrent(row);
     const observer = new ResizeObserver(place);
     observer.observe(row);
     for (const choice of row.children) observer.observe(choice);
