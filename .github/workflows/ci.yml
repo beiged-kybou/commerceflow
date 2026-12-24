@@ -58,3 +58,15 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t commerceflow .
+      - name: Check the Prometheus settings
+        run: >
+          docker run --rm --entrypoint promtool
+          -v "$PWD/infra/monitoring/prometheus:/etc/prometheus:ro"
+          prom/prometheus:v2.54.1 check config /etc/prometheus/prometheus.yml
