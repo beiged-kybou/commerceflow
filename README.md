@@ -1,0 +1,36 @@
+# CommerceFlow
+
+A small shop sells through its website, WooCommerce, chat and spreadsheets. CommerceFlow brings
+those orders into one place, once each, and shows what needs doing next.
+
+![The overview page in its six themes](docs/current/themes.png)
+
+- **Orders from anywhere.** Signed webhooks, CSV or Excel files, or typed in by hand. All of them
+  pass through the same rules.
+- **Nothing twice, nothing lost.** A repeated event is ignored. An event that cannot be handled
+  waits in a list with the reason, and can be replayed after the fix.
+- **Work, not only data.** Customers, leads, tasks, order steps, roles and an audit log.
+- **Figures that agree.** The dashboard, the Excel report and the SQL views share one definition.
+
+Built with FastAPI, PostgreSQL, React and TypeScript. The demo data is invented.
+
+## Start it
+
+You need Docker. Copy `.env.example` to `.env`, replace the `CHANGE-ME` values, then run:
+
+```
+docker compose up --build
+```
+
+| Address | What it is |
+| --- | --- |
+| http://127.0.0.1:8000 | The app. Sign in as `admin@example.com` with your `SEED_PASSWORD` |
+| http://127.0.0.1:8000/docs | The API |
+| http://127.0.0.1:3001 | Grafana |
+| http://127.0.0.1:9091 | Prometheus |
+
+Everything else is in [docs/current](docs/current/README.md): structure, decisions, progress and
+known gaps. Past milestones are in [docs/history](docs/history/2026-12.md).
+
+Its orders can be analysed in the
+[Commerce Intelligence Lab](https://github.com/beiged-kybou/commerce-intelligence-lab).
