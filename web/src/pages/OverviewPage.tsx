@@ -26,7 +26,8 @@ function periodQuery(days: string): Query {
 }
 
 /** The sales result as one sentence. */
-function Headline({ totals, days }: { totals: Summary["totals"]; days: string }) {
+function Headline({ summary, days }: { summary: Summary; days: string }) {
+  const { totals, cash_and_delivery: cash } = summary;
   return (
     <>
       <h1 className="headline">
@@ -34,7 +35,9 @@ function Headline({ totals, days }: { totals: Summary["totals"]; days: string })
       </h1>
       <p className="lead">
         The average order was {formatMoney(totals.average_order_value)}, and{" "}
-        {formatPercent(totals.repeat_customer_rate)} of buyers ordered more than once.
+        {formatPercent(totals.repeat_customer_rate)} of buyers ordered more than once. {formatMoney(cash.received)} came in
+        and {formatMoney(cash.due)} is still due.
+        {cash.on_time_rate !== null && ` ${formatPercent(cash.on_time_rate)} of parcels arrived on time.`}
       </p>
     </>
   );
@@ -44,6 +47,9 @@ function Headline({ totals, days }: { totals: Summary["totals"]; days: string })
 function OpenWork({ work }: { work: Summary["open_work"] }) {
   const items = [
     { to: "/orders", count: work.orders_to_ship, text: `${countOf(work.orders_to_ship, "order")} to ship` },
+    { to: "/orders?late", count: work.late_deliveries, text: `${countOf(work.late_deliveries, "order")} late` },
+    { to: "/inbox", count: work.open_conversations, text: `${countOf(work.open_conversations, "question")} to answer` },
+    { to: "/products?low", count: work.low_stock_products, text: `${countOf(work.low_stock_products, "product")} running out` },
     { to: "/tasks", count: work.overdue_tasks, text: `${countOf(work.overdue_tasks, "task")} overdue` },
     { to: "/events", count: work.quarantined_events, text: `${countOf(work.quarantined_events, "event")} to fix` },
   ].filter((item) => item.count > 0);
@@ -78,7 +84,7 @@ export function OverviewPage() {
           Download for Excel
         </button>
       </div>
-      <Headline totals={data.totals} days={days} />
+      <Headline summary={data} days={days} />
       <ShopScene ordersToShip={data.open_work.orders_to_ship} />
       <OpenWork work={data.open_work} />
       <LineChart

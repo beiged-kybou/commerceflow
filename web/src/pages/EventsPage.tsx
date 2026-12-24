@@ -1,4 +1,4 @@
-/** Messages received from connected shops, for administrators. */
+/** What connected shops and social channels sent, for administrators. */
 
 import { useState } from "react";
 
@@ -22,11 +22,12 @@ const SCENARIOS: { value: Scenario; label: string }[] = [
   { value: "new_order", label: "Send a test order" },
   { value: "duplicate_delivery", label: "Send one order five times" },
   { value: "unknown_product", label: "Send an unknown product" },
+  { value: "new_message", label: "Send a message" },
 ];
 
 const COLUMNS: Column<InboundEvent>[] = [
   { header: "Event", cell: (event) => event.external_event_id },
-  { header: "Shop", cell: (event) => toLabel(event.provider), minor: true },
+  { header: "Sender", cell: (event) => toLabel(event.provider), minor: true },
   { header: "Received", cell: (event) => formatTime(event.created_at), minor: true },
   { header: "Status", cell: (event) => <Status value={event.status} /> },
   { header: "Repeats ignored", cell: (event) => event.duplicate_count, numeric: true },

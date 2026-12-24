@@ -36,12 +36,18 @@ h2 {
   font-weight: 550;
 }
 
+h3 {
+  font-size: 1rem;
+  font-weight: 550;
+}
+
 small {
   font-size: 0.85rem;
   color: var(--ink-soft);
 }
 
-ul {
+ul,
+ol {
   padding: 0;
   list-style: none;
 }

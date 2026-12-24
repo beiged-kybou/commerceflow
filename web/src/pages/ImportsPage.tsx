@@ -23,7 +23,7 @@ const FIELDS: FieldSpec[] = [
   {
     name: "kind",
     label: "What is in the file?",
-    options: ["orders", "products", "customers"].map((value) => ({ value, label: toLabel(value) })),
+    options: ["orders", "products", "customers", "stock"].map((value) => ({ value, label: toLabel(value) })),
   },
   { name: "file", label: "File", type: "file", hint: "CSV or Excel. Templates are in the data folder." },
 ];
@@ -86,7 +86,7 @@ export function ImportsPage() {
       columns={COLUMNS}
       detail={(job) => <ImportDetail job={job} />}
       add={{ label: "Import a file", form: (close) => <UploadForm onDone={close} /> }}
-      empty="No files yet. Import orders, products or customers from a spreadsheet."
+      empty="No files yet. Import orders, products, customers or a stock count from a spreadsheet."
     />
   );
 }
