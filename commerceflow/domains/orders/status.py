@@ -1,15 +1,15 @@
-"""The allowed moves between order statuses."""
+"""The allowed moves between order statuses, the usual next step first."""
 
 from commerceflow.models import OrderStatus as S
 
-NEXT_STATUSES: dict[S, frozenset[S]] = {
-    S.DRAFT: frozenset({S.CONFIRMED, S.CANCELLED}),
-    S.CONFIRMED: frozenset({S.PROCESSING, S.CANCELLED}),
-    S.PROCESSING: frozenset({S.SHIPPED, S.CANCELLED}),
-    S.SHIPPED: frozenset({S.DELIVERED, S.RETURNED}),
-    S.DELIVERED: frozenset({S.RETURNED}),
-    S.CANCELLED: frozenset(),
-    S.RETURNED: frozenset(),
+NEXT_STATUSES: dict[S, tuple[S, ...]] = {
+    S.DRAFT: (S.CONFIRMED, S.CANCELLED),
+    S.CONFIRMED: (S.PROCESSING, S.CANCELLED),
+    S.PROCESSING: (S.SHIPPED, S.CANCELLED),
+    S.SHIPPED: (S.DELIVERED, S.RETURNED),
+    S.DELIVERED: (S.RETURNED,),
+    S.CANCELLED: (),
+    S.RETURNED: (),
 }
 
 
