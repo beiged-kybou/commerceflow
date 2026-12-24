@@ -16,7 +16,7 @@ from commerceflow.domains.audit import service as audit
 from commerceflow.domains.imports.kinds import ImportKind, get_kind, group_rows
 from commerceflow.domains.imports.reader import Row, read_rows
 from commerceflow.domains.imports.schemas import RowError
-from commerceflow.domains.orders.service import Outcome
+from commerceflow.domains.orders.channel import Outcome
 from commerceflow.models import ImportJob, ImportStatus, User
 
 FIRST_DATA_ROW = 2

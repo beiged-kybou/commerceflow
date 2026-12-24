@@ -3,6 +3,7 @@
 from pydantic import BaseModel, ConfigDict
 
 from commerceflow.domains.fields import CurrencyCode, MoneyAmount, ShortText
+from commerceflow.domains.stock.schemas import StockView
 
 
 class ProductInput(BaseModel):
@@ -31,3 +32,4 @@ class ProductView(ProductInput):
 
     id: str
     is_active: bool
+    stock: StockView | None

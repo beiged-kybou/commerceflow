@@ -12,10 +12,12 @@ from commerceflow.core.money import ZERO
 from commerceflow.domains.customers.schemas import CustomerInput
 from commerceflow.domains.customers.service import resolve_customer
 from commerceflow.domains.fields import CurrencyCode, MoneyAmount, OptionalText, ShortText
+from commerceflow.domains.orders.channel import Outcome, record_order
 from commerceflow.domains.orders.schemas import OrderInput, OrderItemInput
-from commerceflow.domains.orders.service import Outcome, record_order
 from commerceflow.domains.products.schemas import ProductInput
-from commerceflow.domains.products.service import create_product, find_by_sku
+from commerceflow.domains.products.service import create_product, find_by_sku, products_by_sku
+from commerceflow.domains.stock.schemas import StockRow
+from commerceflow.domains.stock.service import record_count
 from commerceflow.models import OrderStatus
 
 IMPORT_PROVIDER = "import"
@@ -86,6 +88,14 @@ def _apply_customer(session: Session, customer: CustomerInput) -> Outcome:
     return Outcome.CREATED if match.reason == "new" else Outcome.UPDATED
 
 
+def _apply_stock(session: Session, row: StockRow) -> Outcome:
+    """Set the shelf to what was counted."""
+    product = products_by_sku(session, [row.sku])[row.sku]
+    outcome = Outcome.UPDATED if product.stock else Outcome.CREATED
+    record_count(session, product, row)
+    return outcome
+
+
 @dataclass(frozen=True)
 class ImportKind[RowModel: BaseModel, Record: BaseModel]:
     """Everything the import service needs to know about one kind of file."""
@@ -105,6 +115,7 @@ def _single(rows: list[BaseModel]) -> BaseModel:
 KINDS: dict[str, ImportKind] = {
     "products": ImportKind(ProductInput, ProductInput, lambda r: r.sku, _single, _apply_product),
     "customers": ImportKind(CustomerInput, CustomerInput, id, _single, _apply_customer),
+    "stock": ImportKind(StockRow, StockRow, lambda r: r.sku, _single, _apply_stock),
     "orders": ImportKind(OrderRow, OrderInput, _order_key, _order_from_lines, record_order),
 }
 
