@@ -2,5 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "fastapi",
   "regions": ["sin1"],
+  "crons": [{ "path": "/api/v1/events/retry-due", "schedule": "0 1 * * *" }],
   "git": { "deploymentEnabled": { "main": true, "*": false } }
 }
