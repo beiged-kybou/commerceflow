@@ -122,6 +122,10 @@
   opacity: 0.55;
 }
 
+.filters > * {
+  max-width: 100%;
+}
+
 .filters input[type="search"] {
   max-width: 340px;
 }
