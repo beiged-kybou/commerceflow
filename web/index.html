@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" data-theme="minimalist">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="CommerceFlow: orders, customers and follow-ups in one place." />
+    <link rel="icon" href="/shop.svg" type="image/svg+xml" />
+    <title>CommerceFlow</title>
+    <script>
+      // Applies the saved theme before the first paint, so the page never flashes.
+      document.documentElement.dataset.theme = localStorage.getItem("theme") ?? "minimalist";
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
