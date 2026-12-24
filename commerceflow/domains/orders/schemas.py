@@ -7,9 +7,12 @@ from typing import Self
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, computed_field, model_validator
 
 from commerceflow.core.money import ZERO, line_total
-from commerceflow.domains.customers.schemas import CustomerInput
+from commerceflow.domains.customers.schemas import CustomerInput, CustomerRef
+from commerceflow.domains.deliveries.schemas import ChannelDelivery, DeliveryView
 from commerceflow.domains.fields import CurrencyCode, MoneyAmount, OptionalText, ShortText
 from commerceflow.domains.orders.status import NEXT_STATUSES
+from commerceflow.domains.payments.schemas import ChannelPayment, PaymentView, Settlement
+from commerceflow.domains.payments.settlement import settle
 from commerceflow.models import OrderStatus
 
 
@@ -60,6 +63,8 @@ class OrderInput(BaseModel):
     shipping: MoneyAmount = ZERO
     tax: MoneyAmount = ZERO
     expected_total: MoneyAmount | None = None
+    payments: list[ChannelPayment] = []
+    delivery: ChannelDelivery | None = None
     notes: OptionalText = None
 
 
@@ -82,15 +87,6 @@ class OrderItemView(BaseModel):
     line_total: Decimal
 
 
-class OrderCustomerView(BaseModel):
-    """The part of a customer shown beside an order."""
-
-    model_config = ConfigDict(from_attributes=True)
-
-    id: str
-    name: str
-
-
 class OrderView(BaseModel):
     """An order as shown to staff."""
 
@@ -99,7 +95,7 @@ class OrderView(BaseModel):
     id: str
     source: str
     external_order_id: str
-    customer: OrderCustomerView
+    customer: CustomerRef
     customer_match_reason: str
     status: OrderStatus
     ordered_at: datetime
@@ -110,9 +106,17 @@ class OrderView(BaseModel):
     grand_total: Decimal
     notes: str | None
     items: list[OrderItemView]
+    payments: list[PaymentView]
+    delivery: DeliveryView | None
 
     @computed_field  # type: ignore[prop-decorator]
     @property
     def next_statuses(self) -> list[OrderStatus]:
         """The statuses staff may choose next, the usual one first."""
         return list(NEXT_STATUSES[self.status])
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def settlement(self) -> Settlement:
+        """What is paid, due and refundable."""
+        return settle(self.status, self.grand_total, self.payments)

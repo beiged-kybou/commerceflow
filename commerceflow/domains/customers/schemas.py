@@ -26,6 +26,15 @@ class CustomerChanges(BaseModel):
     district: OptionalText = None
 
 
+class CustomerRef(BaseModel):
+    """The part of a customer shown beside other records."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    name: str
+
+
 class CustomerView(BaseModel):
     """A customer as shown to staff."""
 
