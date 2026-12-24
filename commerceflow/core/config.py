@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     simulated_webhook_secret: str = ""
     woocommerce_webhook_secret: str = ""
     process_events_inline: bool = False
+    metrics_enabled: bool = True
 
     max_upload_bytes: int = 2_000_000
     max_event_attempts: int = 5
