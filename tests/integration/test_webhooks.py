@@ -78,9 +78,9 @@ def test_older_message_does_not_overwrite_newer_state(
     client: TestClient, session: Session, catalogue: None
 ) -> None:
     newer = build_event(KNOWN_SKU)
-    newer["order"] |= {"status": "shipped", "source_updated_at": "2026-12-24T10:00:00Z"}
+    newer["data"] |= {"status": "shipped", "source_updated_at": "2026-12-24T10:00:00Z"}
     older = json.loads(json.dumps(newer)) | {"event_id": "older"}
-    older["order"] |= {"status": "confirmed", "source_updated_at": "2026-12-24T09:00:00Z"}
+    older["data"] |= {"status": "confirmed", "source_updated_at": "2026-12-24T09:00:00Z"}
     send(client, newer)
     send(client, older)
     processor.drain_queue(10)

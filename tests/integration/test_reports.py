@@ -11,6 +11,7 @@ from openpyxl import load_workbook
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from commerceflow.domains.payments.settlement import settle
 from commerceflow.domains.reports.schemas import ReportFilter
 from commerceflow.domains.reports.service import build_summary
 from commerceflow.models import Order, Role
@@ -36,6 +37,16 @@ def test_summary_reconciles_with_orders(session: Session) -> None:
     assert (summary.totals.orders, summary.totals.net_sales) == (len(counted), net_sales)
     assert sum(day.net_sales for day in summary.daily) == net_sales
     assert sum(channel.net_sales for channel in summary.channels) == net_sales
+
+
+def test_cash_reconciles_with_payments(session: Session) -> None:
+    seed_small_shop(session)
+    summary = build_summary(session, PERIOD)
+    orders = session.scalars(select(Order)).unique().all()
+    moved = [payment for order in orders for payment in order.payments]
+    kept = sum((p.amount if p.kind == "payment" else -p.amount for p in moved), Decimal(0))
+    due = sum((settle(o.status, o.grand_total, o.payments).due for o in orders), Decimal(0))
+    assert (summary.cash_and_delivery.received, summary.cash_and_delivery.due) == (kept, due)
 
 
 def test_empty_period_gives_zeros(session: Session) -> None:

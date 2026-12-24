@@ -10,6 +10,8 @@ os.environ["DATABASE_URL"] = os.environ.get(
 os.environ["JWT_SECRET"] = "test-only-secret-that-is-long-enough"
 os.environ["SIMULATED_WEBHOOK_SECRET"] = "test-simulated-secret"
 os.environ["WOOCOMMERCE_WEBHOOK_SECRET"] = "test-woocommerce-secret"
+os.environ["META_APP_SECRET"] = "test-meta-secret"
+os.environ["META_VERIFY_TOKEN"] = "test-token"
 os.environ["PROCESS_EVENTS_INLINE"] = "false"
 
 import pytest
