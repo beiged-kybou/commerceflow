@@ -8,6 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from commerceflow.db.base import Base, Money, primary_key
 from commerceflow.models.customer import Customer
+from commerceflow.models.product import Product
 
 
 class OrderStatus(StrEnum):
@@ -67,3 +68,10 @@ class OrderItem(Base):
     unit_price: Mapped[Money]
     discount: Mapped[Money]
     line_total: Mapped[Money]
+
+    product: Mapped[Product] = relationship(lazy="joined")
+
+    @property
+    def product_name(self) -> str:
+        """The current name of the product."""
+        return self.product.name

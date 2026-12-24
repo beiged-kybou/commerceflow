@@ -35,7 +35,8 @@ def test_total_is_calculated_and_new_order_is_a_draft(
 ) -> None:
     order = create_order(client, sign_in(Role.AGENT))
     assert (order["grand_total"], order["status"]) == ("960.00", "draft")
-    assert order["next_statuses"] == ["cancelled", "confirmed"]
+    assert order["items"][0]["product_name"] == "Cotton panjabi"
+    assert order["next_statuses"] == ["confirmed", "cancelled"]
 
 
 def test_same_idempotency_key_returns_the_first_order(

@@ -43,7 +43,7 @@ def build_items(session: Session, items: Sequence[OrderItemInput]) -> list[Order
     return [
         OrderItem(
             line_number=number,
-            product_id=products[item.sku].id,
+            product=products[item.sku],
             line_total=item.total,
             **item.model_dump(),
         )

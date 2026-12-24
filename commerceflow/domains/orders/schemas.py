@@ -75,6 +75,7 @@ class OrderItemView(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     sku: str
+    product_name: str
     quantity: int
     unit_price: Decimal
     discount: Decimal
@@ -113,5 +114,5 @@ class OrderView(BaseModel):
     @computed_field  # type: ignore[prop-decorator]
     @property
     def next_statuses(self) -> list[OrderStatus]:
-        """The statuses staff may choose next."""
-        return sorted(NEXT_STATUSES[self.status])
+        """The statuses staff may choose next, the usual one first."""
+        return list(NEXT_STATUSES[self.status])
