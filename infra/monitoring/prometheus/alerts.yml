@@ -1,0 +1,24 @@
+# Conditions that need a person. See them at http://127.0.0.1:9091/alerts
+groups:
+  - name: commerceflow
+    rules:
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        annotations:
+          summary: "{{ $labels.job }} has not answered for a minute."
+      - alert: EventsQuarantined
+        expr: max(commerceflow_events{status="quarantined"}) > 0
+        for: 5m
+        annotations:
+          summary: "Inbound events need fixing. Open the Events page."
+      - alert: EventsWaiting
+        expr: max(commerceflow_events{status="pending"}) > 50
+        for: 5m
+        annotations:
+          summary: "Events arrive faster than the worker handles them."
+      - alert: ManyServerErrors
+        expr: sum(rate(commerceflow_http_requests_total{status=~"5.."}[5m])) / sum(rate(commerceflow_http_requests_total[5m])) > 0.05
+        for: 5m
+        annotations:
+          summary: "More than 5% of requests fail."
