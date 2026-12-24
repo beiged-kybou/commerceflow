@@ -1,0 +1,22 @@
+{
+  "id": 1042,
+  "status": "processing",
+  "currency": "BDT",
+  "date_created_gmt": "2026-12-23T07:10:00",
+  "date_modified_gmt": "2026-12-23T07:12:00",
+  "shipping_total": "60.00",
+  "total_tax": "0.00",
+  "total": "1050.00",
+  "customer_id": 88,
+  "customer_note": "",
+  "billing": {
+    "first_name": "Test",
+    "last_name": "Buyer",
+    "email": "Buyer@Example.com",
+    "phone": "01712345678",
+    "city": "Dhaka"
+  },
+  "line_items": [
+    { "sku": "SKU-001", "quantity": 3, "subtotal": "1000.00", "total": "990.00" }
+  ]
+}
