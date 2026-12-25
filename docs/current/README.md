@@ -126,7 +126,7 @@ After changing the API, run `uv run python -m commerceflow.contract` and
 | Docker, CI, monitoring | Done |
 | Stock, payments, deliveries, inbox, activations | Done |
 | Live site | <https://commerceflow-nu.vercel.app>, with demo data |
-| Deployment on every push | Waiting: the Vercel GitHub App needs access to this repository. Until then: `vercel deploy --prod` |
+| Deployment on every push to `main` | On |
 
 ## Known limits
 
